@@ -5,8 +5,8 @@ Goal: a detector that is honest about what it can do — measured per generator,
 ## M0 — Setup
 - [x] Repo skeleton, CLAUDE.md, PLAN.md, decisions log
 - [x] GitHub repo: github.com/jorisnls/ai-picture-detector
-- [x] Kaggle account + API token in ~/.kaggle/access_token (verify once kaggle CLI is in the venv)
-- [ ] Python package skeleton (`ml/`), pytest, ruff
+- [x] Kaggle account + API token in ~/.kaggle/access_token (verified: `kaggle datasets list` works from the venv)
+- [x] Python package skeleton (`ml/`), pytest, ruff
 
 ## M1 — Data
 - [ ] Pick datasets on Kaggle (GenImage subset as main; CIFAKE only as negative example)

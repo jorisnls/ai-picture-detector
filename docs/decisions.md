@@ -21,3 +21,11 @@ Every number in the README comes from one shared harness, so results are compara
 
 ## D5 — CIFAKE only as a negative example
 32×32 images and format differences make it trivially "solvable" via shortcuts. Useful to demonstrate shortcut learning, not to claim performance.
+
+## D6 — One `pyproject.toml`, no heavy deps declared locally
+`ml/` is an installable package (`pip install -e .`) so Kaggle notebooks and local tests import the same code.
+Core dependencies are added only when code needs them. torch/torchvision are *not* declared: Kaggle images
+already ship them, and recent torch has no Intel-Mac wheels — local tests must run without it.
+Tooling: pytest (tests), ruff (lint + format), uv (fast local venv). `six` is listed explicitly because the
+kaggle CLI 2.x imports it without declaring it.
+Rejected: poetry/conda (extra tooling for no gain), requirements.txt split files (one file is simpler).
