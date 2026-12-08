@@ -1,0 +1,17 @@
+{
+  "id": "jorisnls/aipd-02-resnet-baseline",
+  "title": "aipd-02-resnet-baseline",
+  "code_file": "02_resnet_baseline.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "yangsangtai/tiny-genimage"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data"
+  ]
+}
