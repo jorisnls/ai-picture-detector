@@ -5,7 +5,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 ## M0 — Setup
 - [x] Repo skeleton, CLAUDE.md, PLAN.md, decisions log
 - [x] GitHub repo: github.com/jorisnls/ai-picture-detector
-- [ ] Kaggle account (phone-verified) + API token in ~/.kaggle/kaggle.json
+- [x] Kaggle account + API token in ~/.kaggle/access_token (verify once kaggle CLI is in the venv)
 - [ ] Python package skeleton (`ml/`), pytest, ruff
 
 ## M1 — Data

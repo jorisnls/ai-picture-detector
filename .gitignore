@@ -25,3 +25,4 @@ dist/
 .DS_Store
 kaggle.json
 .env
+access_token
