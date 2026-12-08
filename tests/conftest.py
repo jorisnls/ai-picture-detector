@@ -1,0 +1,50 @@
+import io
+import shutil
+
+import numpy as np
+import pytest
+from PIL import Image
+
+# (generator dir, fake size) -- tiny sizes keep tests fast
+GENERATORS = [("imagenet_ai_0419_biggan", 64), ("imagenet_ai_0424_sdv5", 96)]
+# images per (split, label): deliberately unbalanced
+COUNTS = {("train", "nature"): 20, ("train", "ai"): 24, ("val", "nature"): 6, ("val", "ai"): 5}
+
+
+def _image_bytes(w, h, seed, fmt):
+    rng = np.random.default_rng(seed)
+    img = Image.fromarray(rng.integers(0, 256, (h, w, 3), dtype=np.uint8))
+    buf = io.BytesIO()
+    img.save(buf, format=fmt, **({"quality": 80} if fmt == "JPEG" else {}))
+    return buf.getvalue()
+
+
+@pytest.fixture
+def genimage_tree(tmp_path):
+    """Fake GenImage layout: <subset>/<train|val>/<ai|nature>/<file>, reals JPEG, fakes PNG.
+
+    Planted problems:
+    - the same real photo in biggan/train and sdv5/val  -> must end up only in test
+    - one file present as both real and fake            -> must be dropped
+    """
+    root = tmp_path / "tiny-genimage"
+    seed = 0
+    for gen_dir, fake_size in GENERATORS:
+        for (split, label), n in COUNTS.items():
+            d = root / gen_dir / split / label
+            d.mkdir(parents=True)
+            for i in range(n):
+                seed += 1
+                if label == "ai":
+                    (d / f"{i}.png").write_bytes(_image_bytes(fake_size, fake_size, seed, "PNG"))
+                else:
+                    (d / f"{i}.JPEG").write_bytes(_image_bytes(120, 90, seed, "JPEG"))
+    shutil.copy(
+        root / "imagenet_ai_0419_biggan/train/nature/0.JPEG",
+        root / "imagenet_ai_0424_sdv5/val/nature/dup.JPEG",
+    )
+    shutil.copy(
+        root / "imagenet_ai_0419_biggan/train/nature/1.JPEG",
+        root / "imagenet_ai_0419_biggan/train/ai/ambiguous.JPEG",
+    )
+    return root
