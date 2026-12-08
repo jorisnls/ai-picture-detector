@@ -1,7 +1,7 @@
 # data & artifacts (never commit)
-data/
-checkpoints/
-runs/
+/data/
+/checkpoints/
+/runs/
 *.pt
 *.pth
 *.ckpt
