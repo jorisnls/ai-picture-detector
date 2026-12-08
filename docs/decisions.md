@@ -58,3 +58,27 @@ so real = fake. Rejected: perceptual near-duplicate search (more complexity; rev
 Later notebooks attach `jorisnls/aipd-01-prepare-data` as an input (`kernel_sources`). One less copy to keep in sync;
 rerunning the notebook regenerates everything from code. Rejected: publishing a separate Kaggle dataset
 (another manual step, and it can drift from the code that made it).
+
+## D11 — Metrics via scikit-learn, calibration error computed ourselves (`ml/eval/metrics.py`)
+Models only output p(fake) per image; one harness turns that into every reported number.
+Accuracy and ROC-AUC come from scikit-learn: standard, widely trusted implementations, nothing hand-rolled to defend.
+ECE is ~10 lines of our own (sklearn has none). Every metrics JSON records the git commit and whether the
+working tree was dirty, so any number can be traced back to the exact code. Raw predictions can be saved as CSV
+and re-scored later (`python -m ml.eval.evaluate`). Rejected: torchmetrics (needs torch, which can't install locally — D6).
+
+## D12 — Metric definitions
+- Threshold 0.5 on p(fake) for accuracy and recalls. AUC is reported alongside because it ignores the threshold:
+  a model can rank images well (high AUC) but have a badly placed threshold (low accuracy), which matters on unseen generators.
+- `fake_recall` (fakes caught) and `real_recall` (reals let through) are reported separately; accuracy alone hides
+  a model that calls everything "fake".
+- ECE: 10 equal-width bins on p(fake); ECE = Σ (bin size / N) · |mean p(fake) − fraction actually fake|.
+  Binning p(fake) rather than max-confidence lets the same bins draw the reliability diagram directly.
+- Every metric is reported overall and per generator (each generator's test set has matched reals, so per-generator AUC is defined).
+
+## D13 — Leave-one-generator-out: held-out reals leave too, test set stays complete (`ml/eval/protocol.py`)
+For each of the 7 generators: train/val without that generator's fakes *and* its matched reals, then score on the full
+test split. The held-out generator's numbers measure generalization to an unseen generator; the others, side by side
+in the same file, measure seen-generator performance. Dropping the matched reals keeps train balanced and avoids
+"these real photos were seen in training" helping the held-out score. The protocol takes a `fit_predict` function,
+so the ResNet baseline (M3) and the CLIP probe (M4) run through identical folds.
+Rejected: testing only on the held-out generator (loses the seen-vs-unseen comparison in one run).

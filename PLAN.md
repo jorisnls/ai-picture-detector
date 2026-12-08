@@ -16,9 +16,9 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Kaggle run → 34,998 images, 7 generators, balanced, 0 cross-split duplicates (`results/data_summary.json`; data = output of notebook `jorisnls/aipd-01-prepare-data`)
 
 ## M2 — Eval harness (before any model)
-- [ ] One entrypoint → metrics JSON: accuracy, ROC-AUC, per-generator accuracy, calibration (ECE)
-- [ ] Leave-one-generator-out protocol
-- [ ] Plot script for results (README-ready)
+- [x] One entrypoint → metrics JSON: accuracy, ROC-AUC, per-generator accuracy, calibration (ECE) (`ml/eval/metrics.py`, `python -m ml.eval.evaluate`)
+- [x] Leave-one-generator-out protocol (`ml/eval/protocol.py`)
+- [x] Plot script for results (README-ready) (`python -m ml.eval.plots`)
 
 ## M3 — Baseline
 - [ ] ResNet-50 fine-tune on Kaggle
