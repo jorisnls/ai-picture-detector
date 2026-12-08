@@ -63,3 +63,15 @@ def logo_records():
                     path = f"{split}/{g}/{label}/{i}.jpg"
                     out.append(Record(path, label, g, split, "", "JPEG", 1, 1, ""))
     return out
+
+
+@pytest.fixture
+def prepared(genimage_tree, tmp_path):
+    """genimage_tree run through ml.data.prepare -> (raw root, prepared dir, all records)."""
+    from ml.data.manifest import SPLITS, read_csv
+    from ml.data.prepare import prepare
+
+    out = tmp_path / "prepared"
+    prepare(genimage_tree, out, workers=1)
+    records = [r for s in SPLITS for r in read_csv(out / f"{s}.csv")]
+    return genimage_tree, out, records
