@@ -44,3 +44,40 @@ Plain-English explanations of each part, written so the owner can defend it in a
   We also remove the held-out generator's matched real photos from training, so nothing about that subset leaks in.
 - **Plots** (`python -m ml.eval.plots`) turn result files into README charts: accuracy per generator, a calibration
   chart, and seen-vs-unseen bars for the leave-one-out runs.
+
+## M3 — Baseline + shortcut experiment
+- **Fine-tuning.** ResNet-50 is a well-known image network already trained on ImageNet (1.2 M photos, 1,000 object
+  classes), so it already "knows" edges, textures, shapes. We replace its last layer with a single output
+  (how fake is this?) and keep training the whole network on our images for 3 passes (*epochs*). That's much faster
+  and better than starting from zero.
+- **The experiment.** Same images, same model, same settings — trained twice:
+  - *naive*: straight from the downloaded dataset (real photos are JPEG, AI images are PNG),
+  - *controlled*: after our preprocessing (everything is the same kind of JPEG).
+  Then each model is tested on both versions of the test set.
+- **Result** (7,000 test images, half fake):
+
+  | trained on → tested on | accuracy | fakes caught | reals let through |
+  |---|---|---|---|
+  | naive → naive | 0.961 | 0.959 | 0.963 |
+  | naive → controlled | **0.761** | **0.538** | 0.985 |
+  | controlled → controlled | 0.929 | 0.924 | 0.933 |
+  | controlled → naive | 0.862 | 0.964 | 0.759 |
+
+- **What it means.** The naive model looks like the best model (96%). But as soon as the AI images are saved as JPEG —
+  which happens to nearly every image shared online — it misses almost half of them (54% caught), and wrongly
+  calls them "real". It partly learned "JPEG = real photo" instead of "what AI images look like". That's the
+  shortcut, now measured on this dataset. The controlled model scores lower on paper (93%) but that number is honest.
+- **Why 'only' 54% and not 0%?** The naive model also learned real AI traces (its AUC on the controlled test is
+  still 0.91 — it ranks images reasonably, but its 0.5 cut-off is pushed towards "real"). The shortcut is a strong
+  bias, not the whole story.
+- **Controlled → naive (0.76 reals let through)** is a side note: raw photos are resized differently from our
+  pipeline and never re-saved as JPEG, so to the controlled model they look unfamiliar. Lesson: the app must feed
+  the model exactly the same preprocessing (D8 already plans this).
+- **Unseen generators (leave-one-out).** On generators it trained on, the controlled ResNet gets 0.93 accuracy; on
+  the one it never saw, 0.80 on average — and only 0.58 for VQDM and 0.67 for ADM (it catches 22% and 41% of their
+  fakes). GLIDE is the exception (0.94): it's apparently similar enough to the others. This is the gap M4's CLIP
+  model has to close (D3).
+- **Calibration** of the controlled model is good (ECE 0.012): when it says 80% fake, that's about right — on
+  familiar generators. The naive model on JPEG fakes is badly calibrated (ECE 0.215).
+- **Practical note.** The Kaggle job waited in the GPU queue for about an hour before starting; the actual work took
+  ~70 minutes on one T4.

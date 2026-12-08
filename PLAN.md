@@ -21,8 +21,9 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Plot script for results (README-ready) (`python -m ml.eval.plots`)
 
 ## M3 — Baseline
-- [ ] ResNet-50 fine-tune on Kaggle
-- [ ] Shortcut experiment: naive preprocessing vs. bias-controlled — show the difference
+- [x] ResNet-50 fine-tune on Kaggle → controlled: acc 0.929, AUC 0.980, ECE 0.012 (`results/resnet50/`; notebook `jorisnls/aipd-02-resnet-baseline`)
+- [x] Shortcut experiment: naive preprocessing vs. bias-controlled — show the difference → naive model catches 96% of fakes on its own test set but only 54% once fakes are JPEG too (`results/plots/resnet50/shortcut.png`)
+- [x] Leave-one-generator-out for ResNet (comparison point for M4) → seen 0.929 vs. unseen 0.796 accuracy; VQDM 0.58, ADM 0.67 (`results/logo_resnet50/`)
 
 ## M4 — Main model
 - [ ] CLIP ViT image embeddings (extracted once on Kaggle) + linear probe

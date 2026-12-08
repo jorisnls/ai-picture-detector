@@ -82,3 +82,38 @@ in the same file, measure seen-generator performance. Dropping the matched reals
 "these real photos were seen in training" helping the held-out score. The protocol takes a `fit_predict` function,
 so the ResNet baseline (M3) and the CLIP probe (M4) run through identical folds.
 Rejected: testing only on the held-out generator (loses the seen-vs-unseen comparison in one run).
+
+## D14 — CIFAKE dropped (supersedes the CIFAKE part of D5/D7)
+The shortcut lesson is shown on GenImage itself: same images, only the preprocessing differs (D16). That isolates
+the cause cleanly; CIFAKE would add a second dataset with several differences at once (size, source, generator) and
+another training run, for a weaker argument. Rejected: keeping CIFAKE as an extra negative example.
+
+## D15 — Baseline recipe: ResNet-50, full fine-tune, fixed 3 epochs (`ml/models/resnet.py`)
+torchvision ResNet-50 with ImageNet weights, all layers trained, one output logit (p(fake) = sigmoid) with
+binary cross-entropy. AdamW lr 1e-4, weight decay 1e-4, cosine schedule, batch 64, mixed precision, seed 0.
+Train: random 224 crop + horizontal flip. Eval: center 224 crop. ImageNet normalization.
+- Full fine-tune: this is the common "train a CNN on the dataset" baseline that D3 contrasts with frozen CLIP features.
+- Fixed epochs, keep the last one: validation is only logged, never used to pick a checkpoint or tune anything, so no
+  choice is fitted to the data we report on. 3 epochs is enough for a pretrained ResNet to converge on ~25k images,
+  and keeps 9 trainings (2 + 7 LOGO folds) to ~70 GPU minutes on one T4 (measured).
+- One logit instead of two-class softmax: the harness wants exactly one number, p(fake).
+Rejected: hyperparameter search (not the point of a baseline), early stopping on val (another knob).
+
+## D16 — Shortcut experiment: naive vs. controlled pipeline, 2×2 cross-evaluation (`ml/data/loading.py`)
+Both pipelines use the same records, labels, splits, model and hyperparameters; only the pixel source differs.
+- **controlled**: the preprocessed 256×256 JPEG q95 files (D8).
+- **naive**: the raw GenImage file (reals ImageNet JPEG, fakes PNG, mixed sizes), resized to 256 on the fly, never
+  re-encoded — what you get by training straight on the downloaded dataset.
+Each trained model is scored on *both* test pipelines. The key cell is naive-trained → controlled test: if the naive
+model learned "JPEG = real", it calls the (now JPEG) fakes real and fake recall collapses.
+Rejected: a synthetic shortcut test (e.g. re-encoding only fakes) — the 2×2 uses the real dataset, nothing staged.
+
+## D17 — ResNet runs leave-one-generator-out already in M3
+The controlled ResNet goes through the same 7 folds (`run_logo`) the CLIP probe will use in M4, so the
+"CLIP generalizes better to unseen generators" claim (D3) gets a measured comparison, not a citation.
+Cost: 7 more trainings, ~45 GPU minutes on Kaggle.
+
+## D18 — Kaggle accelerator: T4, chosen explicitly at push time
+`kaggle kernels push --accelerator NvidiaTeslaT4`. Kaggle has retired the P100 (and recent PyTorch builds no longer
+support it), so the GPU type is named rather than left to the default. Only one of the two T4s is used: a single
+ResNet-50 at batch 64 fits easily, and multi-GPU code would add complexity for a ~70-minute run.
