@@ -1,0 +1,150 @@
+{
+  "name": "resnet50_controlled/logo_wukong",
+  "created": "2026-12-08T22:07:04+00:00",
+  "git_commit": "1ac06ca967b3b6b9b1551ac860e2f238be04c91d",
+  "git_dirty": false,
+  "held_out": "wukong",
+  "train_generators": [
+    "adm",
+    "biggan",
+    "glide",
+    "midjourney",
+    "sdv5",
+    "vqdm"
+  ],
+  "pipeline": "controlled",
+  "model": "resnet50",
+  "pretrained": "IMAGENET1K_V2",
+  "raw_slug": "yangsangtai/tiny-genimage",
+  "epochs": 3,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 0,
+  "threshold": 0.5,
+  "overall": {
+    "n": 7000,
+    "n_fake": 3500,
+    "accuracy": 0.922,
+    "roc_auc": 0.9748932244897959,
+    "fake_recall": 0.9214285714285714,
+    "real_recall": 0.9225714285714286,
+    "ece": 0.0163492531717395
+  },
+  "per_generator": {
+    "adm": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.906,
+      "roc_auc": 0.967924,
+      "fake_recall": 0.886,
+      "real_recall": 0.926,
+      "ece": 0.024792280584795656
+    },
+    "biggan": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.963,
+      "roc_auc": 0.995096,
+      "fake_recall": 0.998,
+      "real_recall": 0.928,
+      "ece": 0.04953355045602044
+    },
+    "glide": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.955,
+      "roc_auc": 0.9969,
+      "fake_recall": 0.992,
+      "real_recall": 0.918,
+      "ece": 0.05284908463657475
+    },
+    "midjourney": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.91,
+      "roc_auc": 0.96589,
+      "fake_recall": 0.9,
+      "real_recall": 0.92,
+      "ece": 0.030794257709068677
+    },
+    "sdv5": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.903,
+      "roc_auc": 0.9644980000000001,
+      "fake_recall": 0.904,
+      "real_recall": 0.902,
+      "ece": 0.031094455658147214
+    },
+    "vqdm": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.943,
+      "roc_auc": 0.987938,
+      "fake_recall": 0.94,
+      "real_recall": 0.946,
+      "ece": 0.017565118926391083
+    },
+    "wukong": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.874,
+      "roc_auc": 0.9461440000000001,
+      "fake_recall": 0.83,
+      "real_recall": 0.918,
+      "ece": 0.06032445989969508
+    }
+  },
+  "reliability": {
+    "edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "count": [
+      2698,
+      344,
+      202,
+      153,
+      107,
+      115,
+      125,
+      156,
+      226,
+      2874
+    ],
+    "mean_prob": [
+      0.018190173371605337,
+      0.14477703564388808,
+      0.24588021274545405,
+      0.3493452337053087,
+      0.4486337393243736,
+      0.5482594728469848,
+      0.6488232946395874,
+      0.7517610773062094,
+      0.8513860082731838,
+      0.9875602196635018
+    ],
+    "frac_fake": [
+      0.029651593773165306,
+      0.15406976744186046,
+      0.2524752475247525,
+      0.28104575163398693,
+      0.4485981308411215,
+      0.5478260869565217,
+      0.592,
+      0.7564102564102564,
+      0.7787610619469026,
+      0.9721642310368824
+    ]
+  }
+}
