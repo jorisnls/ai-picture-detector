@@ -1,0 +1,27 @@
+# data & artifacts (never commit)
+data/
+checkpoints/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+# keep exported web model out until we decide on hosting
+web/public/models/
+
+# python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+dist/
+
+# os / secrets
+.DS_Store
+kaggle.json
+.env

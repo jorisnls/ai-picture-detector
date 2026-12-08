@@ -1,0 +1,46 @@
+# Plan
+
+Goal: a detector that is honest about what it can do — measured per generator, on unseen generators, under compression and attack.
+
+## M0 — Setup
+- [x] Repo skeleton, CLAUDE.md, PLAN.md, decisions log
+- [ ] GitHub repo (public) + Kaggle account with API token
+- [ ] Python package skeleton (`ml/`), pytest, ruff
+
+## M1 — Data
+- [ ] Pick datasets on Kaggle (GenImage subset as main; CIFAKE only as negative example)
+- [ ] Manifest format: one CSV per split (path, label, generator, source)
+- [ ] Uniform preprocessing: same format/JPEG quality/resize for real and fake
+- [ ] Tests: no leakage between splits, label balance per generator
+
+## M2 — Eval harness (before any model)
+- [ ] One entrypoint → metrics JSON: accuracy, ROC-AUC, per-generator accuracy, calibration (ECE)
+- [ ] Leave-one-generator-out protocol
+- [ ] Plot script for results (README-ready)
+
+## M3 — Baseline
+- [ ] ResNet-50 fine-tune on Kaggle
+- [ ] Shortcut experiment: naive preprocessing vs. bias-controlled — show the difference
+
+## M4 — Main model
+- [ ] CLIP ViT image embeddings (extracted once on Kaggle) + linear probe
+- [ ] Cross-generator matrix (train on A, test on B)
+- [ ] Unseen-generator test set (newer generators: Flux, SDXL, Midjourney v6+, GPT-image, …)
+
+## M5 — Explainability
+- [ ] Patch-wise scoring heatmap (model-agnostic); optionally Grad-CAM / attention rollout
+- [ ] Sanity check: heatmaps on known examples
+
+## M6 — Browser app
+- [ ] Export to ONNX (+ quantize), verify parity with PyTorch outputs
+- [ ] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer
+- [ ] Deploy to GitHub Pages
+
+## M7 — Robustness & attacks (security part)
+- [ ] Accuracy vs. JPEG quality, resize, screenshot/re-encode
+- [ ] Adversarial evasion (FGSM/PGD) — how cheap is it to fool the detector?
+
+## M8 — Polish
+- [ ] README: results charts, demo GIF, limitations
+- [ ] Model card
+- [ ] Optional: blog post / write-up
