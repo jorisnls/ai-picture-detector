@@ -3,7 +3,7 @@ name = "ml"
 version = "0.1.0"
 description = "AI image detector: data, preprocessing, models, eval, export"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["pillow", "numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "kaggle", "six"]  # six: undeclared kaggle dependency
