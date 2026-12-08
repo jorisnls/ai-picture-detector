@@ -1,0 +1,275 @@
+{
+  "preprocessing": {
+    "size": 256,
+    "format": "JPEG",
+    "jpeg_quality": 95
+  },
+  "n_scanned": 35000,
+  "n_dropped_duplicates": 1,
+  "n_dropped_balancing": 1,
+  "n_final": 34998,
+  "cross_split_duplicates": 0,
+  "counts": {
+    "test": {
+      "adm": {
+        "real": 500,
+        "fake": 500
+      },
+      "biggan": {
+        "real": 500,
+        "fake": 500
+      },
+      "glide": {
+        "real": 500,
+        "fake": 500
+      },
+      "midjourney": {
+        "real": 500,
+        "fake": 500
+      },
+      "sdv5": {
+        "real": 500,
+        "fake": 500
+      },
+      "vqdm": {
+        "real": 500,
+        "fake": 500
+      },
+      "wukong": {
+        "real": 500,
+        "fake": 500
+      }
+    },
+    "train": {
+      "adm": {
+        "real": 1800,
+        "fake": 1800
+      },
+      "biggan": {
+        "real": 1800,
+        "fake": 1800
+      },
+      "glide": {
+        "real": 1800,
+        "fake": 1800
+      },
+      "midjourney": {
+        "real": 1799,
+        "fake": 1799
+      },
+      "sdv5": {
+        "real": 1800,
+        "fake": 1800
+      },
+      "vqdm": {
+        "real": 1800,
+        "fake": 1800
+      },
+      "wukong": {
+        "real": 1800,
+        "fake": 1800
+      }
+    },
+    "val": {
+      "adm": {
+        "real": 200,
+        "fake": 200
+      },
+      "biggan": {
+        "real": 200,
+        "fake": 200
+      },
+      "glide": {
+        "real": 200,
+        "fake": 200
+      },
+      "midjourney": {
+        "real": 200,
+        "fake": 200
+      },
+      "sdv5": {
+        "real": 200,
+        "fake": 200
+      },
+      "vqdm": {
+        "real": 200,
+        "fake": 200
+      },
+      "wukong": {
+        "real": 200,
+        "fake": 200
+      }
+    }
+  },
+  "originals": {
+    "adm": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 665,
+          "500x333": 221,
+          "375x500": 169,
+          "333x500": 72,
+          "500x334": 56
+        },
+        "n_distinct_sizes": 811
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "256x256": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "biggan": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 595,
+          "500x333": 216,
+          "375x500": 202,
+          "500x334": 70,
+          "333x500": 65
+        },
+        "n_distinct_sizes": 837
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "128x128": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "glide": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 635,
+          "500x333": 214,
+          "375x500": 194,
+          "333x500": 66,
+          "500x334": 61
+        },
+        "n_distinct_sizes": 827
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "256x256": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "midjourney": {
+      "real": {
+        "formats": {
+          "JPEG": 2499
+        },
+        "top_sizes": {
+          "500x375": 573,
+          "500x333": 208,
+          "375x500": 188,
+          "333x500": 90,
+          "500x334": 52
+        },
+        "n_distinct_sizes": 853
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2499
+        },
+        "top_sizes": {
+          "1024x1024": 2498,
+          "512x512": 1
+        },
+        "n_distinct_sizes": 2
+      }
+    },
+    "sdv5": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 645,
+          "375x500": 209,
+          "500x333": 208,
+          "333x500": 79,
+          "500x334": 54
+        },
+        "n_distinct_sizes": 810
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "512x512": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "vqdm": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 607,
+          "500x333": 221,
+          "375x500": 188,
+          "333x500": 73,
+          "500x334": 69
+        },
+        "n_distinct_sizes": 847
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "256x256": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "wukong": {
+      "real": {
+        "formats": {
+          "JPEG": 2500
+        },
+        "top_sizes": {
+          "500x375": 639,
+          "500x333": 214,
+          "375x500": 197,
+          "333x500": 75,
+          "500x334": 53
+        },
+        "n_distinct_sizes": 828
+      },
+      "fake": {
+        "formats": {
+          "PNG": 2500
+        },
+        "top_sizes": {
+          "512x512": 2500
+        },
+        "n_distinct_sizes": 1
+      }
+    }
+  }
+}

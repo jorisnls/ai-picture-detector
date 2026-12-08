@@ -53,3 +53,8 @@ Real images keep the name of the generator subset they came from, so leave-one-g
 generator's matched reals too. Exact duplicates (SHA-256 of the original file) are kept once, preferring the test
 set; a file appearing as both real and fake is dropped. Per split and generator, the larger class is downsampled
 so real = fake. Rejected: perceptual near-duplicate search (more complexity; revisit if results look too good).
+
+## D10 — Processed data lives in the prep notebook's output, not a separate dataset
+Later notebooks attach `jorisnls/aipd-01-prepare-data` as an input (`kernel_sources`). One less copy to keep in sync;
+rerunning the notebook regenerates everything from code. Rejected: publishing a separate Kaggle dataset
+(another manual step, and it can drift from the code that made it).

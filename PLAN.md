@@ -9,10 +9,11 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Python package skeleton (`ml/`), pytest, ruff
 
 ## M1 — Data
-- [ ] Pick datasets on Kaggle (GenImage subset as main; CIFAKE only as negative example)
-- [ ] Manifest format: one CSV per split (path, label, generator, source)
-- [ ] Uniform preprocessing: same format/JPEG quality/resize for real and fake
-- [ ] Tests: no leakage between splits, label balance per generator
+- [x] Pick datasets on Kaggle (GenImage subset as main; CIFAKE only as negative example)
+- [x] Manifest format: one CSV per split (path, label, generator, source)
+- [x] Uniform preprocessing: same format/JPEG quality/resize for real and fake
+- [x] Tests: no leakage between splits, label balance per generator
+- [x] Kaggle run → 34,998 images, 7 generators, balanced, 0 cross-split duplicates (`results/data_summary.json`; data = output of notebook `jorisnls/aipd-01-prepare-data`)
 
 ## M2 — Eval harness (before any model)
 - [ ] One entrypoint → metrics JSON: accuracy, ROC-AUC, per-generator accuracy, calibration (ECE)
