@@ -29,3 +29,15 @@ def test_logo_plot(tmp_path, logo_records):
     written = plots.main([str(summary_dir / "logo_summary.json"), "--out", str(tmp_path / "p")])
     assert [p.name for p in written] == ["logo_dummy.png"]
     assert written[0].stat().st_size > 1000
+
+
+def test_shortcut_plot(tmp_path):
+    files = []
+    for tr in ("naive", "controlled"):
+        for te in ("naive", "controlled"):
+            path = tmp_path / f"{tr}_{te}.json"
+            write_metrics(evaluate(LABELS, [0.3, 0.7] * 4, GENS), path, f"r_{tr}__{te}",
+                          train_pipeline=tr, test_pipeline=te)  # fmt: skip
+            files.append(str(path))
+    written = plots.main([*files, "--out", str(tmp_path / "p")])
+    assert "shortcut.png" in {p.name for p in written}

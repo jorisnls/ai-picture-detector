@@ -3,6 +3,7 @@
 python -m ml.eval.plots results/a.json [results/b.json ...] --out results/plots
 
 - metrics JSONs (one per experiment) -> per_generator_accuracy.png, reliability.png
+- metrics JSONs with train/test_pipeline -> shortcut.png (M3 2x2, D16)
 - logo_summary.json files           -> logo_<name>.png (seen vs. held-out per generator)
 """
 
@@ -36,10 +37,15 @@ def _axes(figsize=(8, 4)):
 
 
 def _finish(fig, ax, title, path, legend_above=False):
-    ax.set_title(title, loc="left", color=INK, fontsize=11, pad=28 if legend_above else 12)
+    n_items = len(ax.get_legend_handles_labels()[0])
+    ncol = 4 if n_items <= 4 else 2  # long run names: 2 columns so the legend fits the width
+    rows = -(-n_items // ncol)
+    ax.set_title(
+        title, loc="left", color=INK, fontsize=11, pad=12 + 16 * rows if legend_above else 12
+    )
     if legend_above:  # bar charts: keep the legend out of the bars
         ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower left",
-                  bbox_to_anchor=(0, 1.0), ncol=4, borderaxespad=0.3)  # fmt: skip
+                  bbox_to_anchor=(0, 1.0), ncol=ncol, borderaxespad=0.3)  # fmt: skip
     else:
         ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower right")
     fig.tight_layout()
@@ -77,6 +83,22 @@ def per_generator_accuracy(runs: list[dict], path: Path) -> None:
     _grouped_bars(ax, gens + ["all"], series)
     ax.set_ylabel("accuracy", color=INK_2, fontsize=9)
     _finish(fig, ax, "Accuracy per generator (test set)", path, legend_above=True)
+
+
+def shortcut(runs: list[dict], path: Path) -> None:
+    """2x2 shortcut experiment (D16): fakes caught vs. reals let through, per pipeline pair."""
+    order = [("naive", "naive"), ("naive", "controlled"), ("controlled", "naive"),
+             ("controlled", "controlled")]  # fmt: skip
+    by_cell = {(r["train_pipeline"], r["test_pipeline"]): r["overall"] for r in runs}
+    cells = [c for c in order if c in by_cell]
+    groups = [f"trained {tr}\ntested {te}" for tr, te in cells]
+    series = [
+        ("fakes caught (fake recall)", [by_cell[c]["fake_recall"] for c in cells]),
+        ("reals let through (real recall)", [by_cell[c]["real_recall"] for c in cells]),
+    ]
+    fig, ax = _axes()
+    _grouped_bars(ax, groups, series)
+    _finish(fig, ax, "Shortcut experiment: naive vs. controlled preprocessing", path, True)
 
 
 def reliability(runs: list[dict], path: Path) -> None:
@@ -125,6 +147,10 @@ def main(argv=None) -> list[Path]:
         for fn in (per_generator_accuracy, reliability):
             written.append(args.out / f"{fn.__name__}.png")
             fn(runs, written[-1])
+    pipeline_runs = [r for r in runs if "train_pipeline" in r and "test_pipeline" in r]
+    if pipeline_runs:
+        written.append(args.out / "shortcut.png")
+        shortcut(pipeline_runs, written[-1])
     for d in docs:
         if "folds" in d:
             written.append(args.out / f"logo_{d['name'].split('/')[0]}.png")
