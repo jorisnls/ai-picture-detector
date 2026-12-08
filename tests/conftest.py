@@ -5,6 +5,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from ml.data.manifest import Record
+
 # (generator dir, fake size) -- tiny sizes keep tests fast
 GENERATORS = [("imagenet_ai_0419_biggan", 64), ("imagenet_ai_0424_sdv5", 96)]
 # images per (split, label): deliberately unbalanced
@@ -48,3 +50,16 @@ def genimage_tree(tmp_path):
         root / "imagenet_ai_0419_biggan/train/ai/ambiguous.JPEG",
     )
     return root
+
+
+@pytest.fixture
+def logo_records():
+    """Manifest records for 3 generators x train/val/test x real/fake (no image files)."""
+    out = []
+    for g in ("adm", "biggan", "sdv5"):
+        for split, n in (("train", 6), ("val", 2), ("test", 4)):
+            for label in (0, 1):
+                for i in range(n):
+                    path = f"{split}/{g}/{label}/{i}.jpg"
+                    out.append(Record(path, label, g, split, "", "JPEG", 1, 1, ""))
+    return out

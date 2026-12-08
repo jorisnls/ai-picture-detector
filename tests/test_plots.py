@@ -1,0 +1,31 @@
+from ml.eval import plots
+from ml.eval.metrics import evaluate, write_metrics
+from ml.eval.protocol import run_logo
+
+LABELS = [0, 1] * 4
+GENS = ["adm"] * 4 + ["biggan"] * 4
+
+
+def _run(tmp_path, name, probs):
+    path = tmp_path / f"{name}.json"
+    write_metrics(evaluate(LABELS, probs, GENS), path, name)
+    return path
+
+
+def test_plots_for_one_and_two_experiments(tmp_path):
+    a = _run(tmp_path, "naive", [0.1, 0.9, 0.2, 0.8, 0.3, 0.7, 0.6, 0.4])
+    b = _run(tmp_path, "controlled", [0.4, 0.6] * 4)
+    for files in ([a], [a, b]):
+        out = tmp_path / f"plots{len(files)}"
+        written = plots.main([*map(str, files), "--out", str(out)])
+        assert {p.name for p in written} == {"per_generator_accuracy.png", "reliability.png"}
+        assert all(p.stat().st_size > 1000 for p in written)
+
+
+def test_logo_plot(tmp_path, logo_records):
+    summary_dir = tmp_path / "dummy"
+    run_logo(logo_records, lambda tr, va, te: [0.7 if r.label else 0.3 for r in te], summary_dir,
+             "dummy")  # fmt: skip
+    written = plots.main([str(summary_dir / "logo_summary.json"), "--out", str(tmp_path / "p")])
+    assert [p.name for p in written] == ["logo_dummy.png"]
+    assert written[0].stat().st_size > 1000
