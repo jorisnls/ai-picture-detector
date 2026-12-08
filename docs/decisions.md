@@ -29,3 +29,27 @@ already ship them, and recent torch has no Intel-Mac wheels — local tests must
 Tooling: pytest (tests), ruff (lint + format), uv (fast local venv). `six` is listed explicitly because the
 kaggle CLI 2.x imports it without declaring it.
 Rejected: poetry/conda (extra tooling for no gain), requirements.txt split files (one file is simpler).
+
+## D7 — Data source: raw tiny-genimage + our own preprocessing
+`yangsangtai/tiny-genimage` on Kaggle: GenImage cut down to ~5k images per generator, original layout.
+In raw GenImage, fakes are PNG and reals are ImageNet JPEGs of varying size. Grommelt et al. 2024,
+"Fake or JPEG? Revealing Common Biases in Generated Image Detection Datasets" (arXiv 2403.17608), show that detectors
+trained on it learn "JPEG artifacts = real" and resize artifacts instead of generation traces.
+Rejected: `cartografia/unbiased-tiny-genimage` (already debiased). M3's shortcut experiment needs the naive and the
+controlled version from the *same* source, and we want every preprocessing step in our own tested code.
+CIFAKE stays reserved for M3 as a negative example (D5).
+
+## D8 — One canonical preprocessing for real and fake (`ml/data/preprocess.py`)
+Decode → RGB → resize short side to 256 (bicubic) → center crop 256×256 → JPEG quality 95, 4:2:0, no metadata.
+Format, size, quality, subsampling and metadata become identical for both classes; tests check this.
+256 leaves room for a 224 crop (CLIP, ResNet). The same function is reused at inference time.
+Known remaining bias, documented rather than hidden: generators have different native sizes (BigGAN 128 is upscaled,
+ADM/GLIDE 256 unchanged, SD/Wukong 512 and Midjourney 1024 downscaled; reals are mostly downscaled).
+Original size and format are kept in the manifest so per-generator results (M2) can expose it.
+
+## D9 — Splits, deduplication, balance (`ml/data/manifest.py`)
+GenImage `val` → our **test**. GenImage `train` → our **train/val** (90/10, seed 0, stratified by generator × label).
+Real images keep the name of the generator subset they came from, so leave-one-generator-out removes that
+generator's matched reals too. Exact duplicates (SHA-256 of the original file) are kept once, preferring the test
+set; a file appearing as both real and fake is dropped. Per split and generator, the larger class is downsampled
+so real = fake. Rejected: perceptual near-duplicate search (more complexity; revisit if results look too good).
