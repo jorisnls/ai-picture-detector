@@ -1,6 +1,6 @@
 """Entrypoint: raw GenImage tree -> preprocessed images + train/val/test manifests + summary.
 
-    python -m ml.data.prepare --src /kaggle/input/tiny-genimage --out /kaggle/working/data
+python -m ml.data.prepare --src /kaggle/input/tiny-genimage --out /kaggle/working/data
 """
 
 import argparse
