@@ -4,7 +4,8 @@ Goal: a detector that is honest about what it can do — measured per generator,
 
 ## M0 — Setup
 - [x] Repo skeleton, CLAUDE.md, PLAN.md, decisions log
-- [ ] GitHub repo (public) + Kaggle account with API token
+- [x] GitHub repo: github.com/jorisnls/ai-picture-detector
+- [ ] Kaggle account (phone-verified) + API token in ~/.kaggle/kaggle.json
 - [ ] Python package skeleton (`ml/`), pytest, ruff
 
 ## M1 — Data
@@ -32,6 +33,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [ ] Sanity check: heatmaps on known examples
 
 ## M6 — Browser app
+> Reminder: before UI work, install the **impeccable** design skill (pbakaus/impeccable, official repo only), project scope only.
 - [ ] Export to ONNX (+ quantize), verify parity with PyTorch outputs
 - [ ] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer
 - [ ] Deploy to GitHub Pages
