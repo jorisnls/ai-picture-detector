@@ -145,12 +145,12 @@ function startModel() {
     () => {
       status.dataset.state = "ready";
       status.textContent = "Model ready · runs on this device, nothing is uploaded";
-      again.disabled = false;
     },
     (err: unknown) => {
       status.dataset.state = "error";
       status.innerHTML = "";
-      status.append(`Model failed to load (${err instanceof Error ? err.message : err}). `);
+      console.error("[detector]", err);
+      status.append("The model couldn't be loaded. Check your connection, then ");
       const retry = document.createElement("button");
       retry.className = "btn";
       retry.textContent = "Retry";
@@ -180,6 +180,7 @@ async function analyse(file: File) {
     return;
   }
   busy(true);
+  delete pctEl.dataset.idle;
   pctEl.textContent = "…";
   verdictEl.textContent = "Analysing";
   delete verdictEl.dataset.leans;

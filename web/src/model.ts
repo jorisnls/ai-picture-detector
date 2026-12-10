@@ -25,7 +25,10 @@ export async function loadModel(
   url = MODEL_URL,
 ): Promise<ort.InferenceSession> {
   const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`Could not download the model (${res.status}).`);
+  // a static host may answer a missing file with its HTML page and status 200
+  if (!res.ok || !res.body || res.headers.get("content-type")?.includes("text/html")) {
+    throw new Error(`model download failed (HTTP ${res.status}, ${res.headers.get("content-type")})`);
+  }
   const total = Number(res.headers.get("content-length")) || 0;
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];

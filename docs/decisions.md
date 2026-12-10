@@ -251,3 +251,45 @@ images, so a 96 px region may not be enough to tip p(fake) — reported, not tun
   "real" — M6's UI must present the map as "where the model looks", not as proof.
 - Input to the M6 model choice (D27): only ResNet currently has a heatmap that passes the checks. If CLIP ships, it
   needs a different map method first.
+
+## D30 — The app ships ResNet-50 (controlled), not CLIP
+Answers the open question from D27. ResNet's heatmap is the only one that passed the M5 checks (D29: splice pointing
+game 0.79 vs. CLIP L/14 0.17), and it raises fewer false alarms on real photos unlike its training photos
+(RAISE 0.745 / DOCCI 0.694 kept as real, vs. L/14 0.428 / 0.276). On 2025–26 generators every model is near chance
+(~0.60 AUC), so CLIP's edge inside known generators doesn't buy anything that matters to a visitor.
+The page shows no hard-coded metric: `python -m ml.export.evidence` collects every number from `results/` into
+`web/src/evidence.json`, and a test fails if that file is out of date. When M9 swaps the model, the page follows.
+Rejected: CLIP L/14 (flags most unfamiliar real photos, and has no valid heatmap).
+
+## D31 — Export: one ONNX graph with logit + CAM, int8 if it keeps the metrics (`ml/export/onnx.py`)
+A wrapper (`CamHead`) applies `fc` to every `layer4` cell as a 1×1 convolution and averages the cells, so one forward
+pass returns `logit` and the 7×7 `cam` (D28), with mean(cam) == logit by construction. Exported as fp32 ONNX (opset 17,
+classic exporter), then int8 static quantization (QDQ, per-channel weights, activation ranges from 256 *train* images,
+never test). Pass criteria were fixed before the first run:
+- fp32 ONNX vs. PyTorch: max |Δlogit| and max |Δcam| < 1e-3 (pure numerics).
+- quantized vs. PyTorch on the full GenImage test split (7,000 images) through the shared harness: ROC-AUC and accuracy
+  may each drop by at most 0.005.
+Ship int8 if it passes, else fp32. Not fp16: ONNX Runtime's CPU/WASM backend lacks fp16 kernels for many ops, so an
+fp16 model could fail or run slower in the browser (changed from the first plan, which named fp16 as the fallback).
+Runs in a CPU-only Kaggle notebook (07): no torch locally (D6), and no GPU needed.
+
+## D32 — Browser preprocessing copies D8; the gap is measured, not assumed (`web/src/preprocess.ts`)
+Same steps as training: short side → 256 (Python's rounding, halves to even), centre crop 256, JPEG q95 round-trip,
+centre crop 224, ImageNet normalization. The canvas resampler and the browser's JPEG encoder are not PIL's, so
+scores can differ slightly. The export notebook writes 20 raw test images (10 real, 10 fake, seed 0) with the
+p(fake) Python gets for them through the same ONNX model; `web/parity.html` (dev only) scores them in the browser and
+reports mean/max |Δp| and verdict flips. Pass bar, fixed before the first browser run: mean |Δp| ≤ 0.03, and no
+verdict flip on an image whose Python p(fake) is further than 0.05 from 0.5. If it fails, fix the preprocessing
+before deploying; never loosen the bar after seeing the numbers. The heatmap is drawn over the 224 px crop the model saw, not over the whole
+image, so it never claims to cover parts the model didn't look at.
+Fixtures are GenImage test images: gitignored and served only by the dev server, never deployed.
+
+## D33 — Hosting: GitHub Pages via Actions, model committed, no third-party requests
+`.github/workflows/pages.yml` tests and builds `web/` on every push to main that touches it and deploys `web/dist`.
+The shipped model is committed to `web/public/models/detector.onnx` (int8 ≈ 25 MB, well under GitHub's 100 MB file
+limit). ONNX Runtime's WASM file is bundled by Vite, not loaded from a CDN, so the page talks to no one but GitHub
+Pages. Single-threaded WASM: Pages can't send the COOP/COEP headers that WASM threads need, and one ResNet-50 pass
+takes about a second anyway. Dependencies are pinned to exact versions at least two weeks old.
+Rejected: a release asset fetched in CI (more moving parts for one file), WebGPU (unnecessary for one image).
+Design: built with the impeccable skill (project scope, telemetry off). Product facts in `PRODUCT.md`; chosen look
+"journal figure" (panels a/b/c + caption) recorded in `.impeccable/surfaces/web-index-html.md`.

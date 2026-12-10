@@ -47,6 +47,9 @@ a:hover {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+[hidden] {
+  display: none !important;
+}
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -239,6 +242,9 @@ canvas {
   font-variant-numeric: tabular-nums;
   min-width: 3.1ch;
 }
+.pct[data-idle] {
+  color: var(--rule-strong);
+}
 .verdict {
   font-size: 20px;
   font-weight: 600;
@@ -417,6 +423,7 @@ canvas {
 }
 .source {
   margin-top: 10px;
+  overflow-wrap: anywhere;
   font: 12px/1.5 var(--mono);
   color: var(--ink-2);
 }
@@ -512,4 +519,10 @@ th {
   .frame.busy::after {
     animation: none;
   }
+}
+.status .btn {
+  min-height: 28px;
+  padding: 0 10px;
+  margin-left: 4px;
+  font-size: 13px;
 }
