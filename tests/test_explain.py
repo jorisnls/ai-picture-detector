@@ -73,3 +73,25 @@ def test_spearman_across_grids():
     assert sanity.spearman(g, g16) > 0.99
     assert sanity.spearman(g, -g16) < -0.99
     assert sanity.spearman(g, np.zeros((7, 7))) == 0.0
+
+
+def test_heatmap_grid_renders(tmp_path):
+    from ml.explain.plots import heatmap_grid
+
+    rng = np.random.default_rng(0)
+
+    def item(grid, mask=None):
+        img = rng.integers(0, 256, (224, 224, 3), dtype=np.uint8)
+        return {
+            "img": img,
+            "one_pass": rng.normal(size=(grid, grid)),
+            "occlusion": rng.normal(size=(224, 224)),
+            "p": 0.7,
+            "caption": "x",
+            "mask": mask,
+        }
+
+    groups = [("real", [item(7), item(16)]), ("spliced", [item(7, sanity.box_mask((40, 40)))])]
+    path = tmp_path / "h.png"
+    heatmap_grid(groups, path, "test")
+    assert path.stat().st_size > 10_000

@@ -36,11 +36,12 @@ def occlusion(
     stride: int = OCC_STRIDE,
     batch_size: int = 64,
 ) -> np.ndarray:
-    """(3, H, W) normalized model input -> (H, W) map of p(fake) drop when that region is hidden.
+    """(3, H, W) normalized model input -> (H, W) map of score drop when that region is hidden.
 
-    `predict`: (B, 3, H, W) float32 -> (B,) p(fake). Hidden = 0 after normalization, i.e. the
-    dataset's mean colour. Positive = the region pushed the image towards "fake". Each pixel gets
-    the mean drop over all patches covering it."""
+    `predict`: (B, 3, H, W) float32 -> (B,) score. We pass the logit: probabilities saturate near
+    0 and 1 and would hide the change. Hidden = 0 after normalization, i.e. the dataset's mean
+    colour. Positive = the region pushed the image towards "fake". Each pixel gets the mean drop
+    over all patches covering it."""
     _, h, w = x.shape
     spots = [
         (i, j) for i in range(0, h - patch + 1, stride) for j in range(0, w - patch + 1, stride)

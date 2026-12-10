@@ -38,9 +38,15 @@ def _write(name, records, probs, out: Path, **info) -> None:
           f"real_recall {o['real_recall']:.3f}", flush=True)  # fmt: skip
 
 
+def fit_probe(backbone: str, train, clip_cache: Path):
+    """Refit the GenImage probe from the cached embeddings, exactly as train_clip does
+    (deterministic, so it is the same probe). -> (probe, cached embeddings)."""
+    cached = clip.load(Path(clip_cache) / "embeddings" / f"{backbone}.npz")
+    return probe.fit(probe.stack(cached, train), [r.label for r in train]), cached
+
+
 def score_clip(backbone, train, test, records, args, config=None) -> None:
-    cached = clip.load(args.clip_cache / "embeddings" / f"{backbone}.npz")
-    p = probe.fit(probe.stack(cached, train), [r.label for r in train])
+    p, cached = fit_probe(backbone, train, args.clip_cache)
     acc = scores([r.label for r in test], probe.predict(p, probe.stack(cached, test)))["accuracy"]
     print(f"clip_{backbone}: GenImage test acc {acc:.3f} (sanity: matches results/clip/)")
     cache = args.out / "embeddings" / f"unseen_{backbone}.npz"
