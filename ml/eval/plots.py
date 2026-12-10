@@ -55,7 +55,7 @@ def _finish(fig, ax, title, path, legend_above=False):
         ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower left",
                   bbox_to_anchor=(0, 1.0), ncol=ncol, borderaxespad=0.3)  # fmt: skip
     else:
-        ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower right")
+        ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="upper left")
     fig.tight_layout()
     fig.savefig(path, facecolor=SURFACE)
     plt.close(fig)

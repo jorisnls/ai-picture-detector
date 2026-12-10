@@ -1,0 +1,142 @@
+{
+  "name": "clip_vit-l14/train_midjourney",
+  "created": "2026-12-10T11:02:27+00:00",
+  "git_commit": "4726736981d56b50cbaa473739a0331a4ed21c28",
+  "git_dirty": false,
+  "train_generators": [
+    "midjourney"
+  ],
+  "model": "clip_vit-l14",
+  "backbone": "vit-l14",
+  "hf_id": "openai/clip-vit-large-patch14",
+  "crop": 224,
+  "probe": "standardize + logistic regression",
+  "C": 1.0,
+  "pipeline": "controlled",
+  "threshold": 0.5,
+  "overall": {
+    "n": 7000,
+    "n_fake": 3500,
+    "accuracy": 0.6428571428571429,
+    "roc_auc": 0.6792029387755103,
+    "fake_recall": 0.3737142857142857,
+    "real_recall": 0.912,
+    "ece": 0.3258727799201325
+  },
+  "per_generator": {
+    "adm": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.521,
+      "roc_auc": 0.559784,
+      "fake_recall": 0.136,
+      "real_recall": 0.906,
+      "ece": 0.4522424592582506
+    },
+    "biggan": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.467,
+      "roc_auc": 0.31452800000000003,
+      "fake_recall": 0.02,
+      "real_recall": 0.914,
+      "ece": 0.524725137230242
+    },
+    "glide": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.664,
+      "roc_auc": 0.793976,
+      "fake_recall": 0.41,
+      "real_recall": 0.918,
+      "ece": 0.29856917555010687
+    },
+    "midjourney": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.899,
+      "roc_auc": 0.964368,
+      "fake_recall": 0.904,
+      "real_recall": 0.894,
+      "ece": 0.0757191750868251
+    },
+    "sdv5": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.785,
+      "roc_auc": 0.896392,
+      "fake_recall": 0.646,
+      "real_recall": 0.924,
+      "ece": 0.18505326290822185
+    },
+    "vqdm": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.468,
+      "roc_auc": 0.413096,
+      "fake_recall": 0.024,
+      "real_recall": 0.912,
+      "ece": 0.5188563449302361
+    },
+    "wukong": {
+      "n": 1000,
+      "n_fake": 500,
+      "accuracy": 0.696,
+      "roc_auc": 0.812216,
+      "fake_recall": 0.476,
+      "real_recall": 0.916,
+      "ece": 0.272904213035617
+    }
+  },
+  "reliability": {
+    "edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "count": [
+      5026,
+      138,
+      77,
+      80,
+      63,
+      84,
+      62,
+      72,
+      103,
+      1295
+    ],
+    "mean_prob": [
+      0.003918750933433844,
+      0.14186695751415773,
+      0.2465343698805646,
+      0.34723022273107185,
+      0.4514969027668519,
+      0.555923597309852,
+      0.6571896615131918,
+      0.7519494239993869,
+      0.850799286751208,
+      0.9902491001480659
+    ],
+    "frac_fake": [
+      0.3953442101074413,
+      0.5797101449275363,
+      0.5454545454545454,
+      0.55,
+      0.6190476190476191,
+      0.5476190476190477,
+      0.6451612903225806,
+      0.625,
+      0.6601941747572816,
+      0.8563706563706563
+    ]
+  }
+}

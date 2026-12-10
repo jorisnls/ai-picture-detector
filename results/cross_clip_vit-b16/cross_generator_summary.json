@@ -1,0 +1,275 @@
+{
+  "name": "clip_vit-b16/cross_generator",
+  "created": "2026-12-10T10:53:32+00:00",
+  "git_commit": "4726736981d56b50cbaa473739a0331a4ed21c28",
+  "git_dirty": false,
+  "model": "clip_vit-b16",
+  "backbone": "vit-b16",
+  "hf_id": "openai/clip-vit-base-patch16",
+  "crop": 224,
+  "probe": "standardize + logistic regression",
+  "C": 1.0,
+  "pipeline": "controlled",
+  "protocol": "cross-generator",
+  "matrix": {
+    "adm": {
+      "adm": {
+        "accuracy": 0.893,
+        "roc_auc": 0.957152,
+        "fake_recall": 0.908
+      },
+      "biggan": {
+        "accuracy": 0.768,
+        "roc_auc": 0.8790919999999999,
+        "fake_recall": 0.646
+      },
+      "glide": {
+        "accuracy": 0.897,
+        "roc_auc": 0.959092,
+        "fake_recall": 0.892
+      },
+      "midjourney": {
+        "accuracy": 0.628,
+        "roc_auc": 0.710764,
+        "fake_recall": 0.368
+      },
+      "sdv5": {
+        "accuracy": 0.582,
+        "roc_auc": 0.655764,
+        "fake_recall": 0.284
+      },
+      "vqdm": {
+        "accuracy": 0.774,
+        "roc_auc": 0.879672,
+        "fake_recall": 0.658
+      },
+      "wukong": {
+        "accuracy": 0.54,
+        "roc_auc": 0.5990519999999999,
+        "fake_recall": 0.204
+      }
+    },
+    "biggan": {
+      "adm": {
+        "accuracy": 0.557,
+        "roc_auc": 0.80414,
+        "fake_recall": 0.118
+      },
+      "biggan": {
+        "accuracy": 0.991,
+        "roc_auc": 0.999756,
+        "fake_recall": 0.986
+      },
+      "glide": {
+        "accuracy": 0.783,
+        "roc_auc": 0.9761360000000001,
+        "fake_recall": 0.576
+      },
+      "midjourney": {
+        "accuracy": 0.501,
+        "roc_auc": 0.578828,
+        "fake_recall": 0.012
+      },
+      "sdv5": {
+        "accuracy": 0.503,
+        "roc_auc": 0.60612,
+        "fake_recall": 0.012
+      },
+      "vqdm": {
+        "accuracy": 0.569,
+        "roc_auc": 0.81886,
+        "fake_recall": 0.148
+      },
+      "wukong": {
+        "accuracy": 0.496,
+        "roc_auc": 0.5199720000000001,
+        "fake_recall": 0.008
+      }
+    },
+    "glide": {
+      "adm": {
+        "accuracy": 0.648,
+        "roc_auc": 0.8283200000000002,
+        "fake_recall": 0.318
+      },
+      "biggan": {
+        "accuracy": 0.876,
+        "roc_auc": 0.9797,
+        "fake_recall": 0.772
+      },
+      "glide": {
+        "accuracy": 0.983,
+        "roc_auc": 0.998432,
+        "fake_recall": 0.982
+      },
+      "midjourney": {
+        "accuracy": 0.608,
+        "roc_auc": 0.80056,
+        "fake_recall": 0.23
+      },
+      "sdv5": {
+        "accuracy": 0.553,
+        "roc_auc": 0.8024279999999999,
+        "fake_recall": 0.128
+      },
+      "vqdm": {
+        "accuracy": 0.572,
+        "roc_auc": 0.794368,
+        "fake_recall": 0.16
+      },
+      "wukong": {
+        "accuracy": 0.525,
+        "roc_auc": 0.7327080000000001,
+        "fake_recall": 0.078
+      }
+    },
+    "midjourney": {
+      "adm": {
+        "accuracy": 0.543,
+        "roc_auc": 0.577988,
+        "fake_recall": 0.188
+      },
+      "biggan": {
+        "accuracy": 0.471,
+        "roc_auc": 0.349004,
+        "fake_recall": 0.022
+      },
+      "glide": {
+        "accuracy": 0.686,
+        "roc_auc": 0.798308,
+        "fake_recall": 0.444
+      },
+      "midjourney": {
+        "accuracy": 0.897,
+        "roc_auc": 0.964264,
+        "fake_recall": 0.896
+      },
+      "sdv5": {
+        "accuracy": 0.76,
+        "roc_auc": 0.8675520000000001,
+        "fake_recall": 0.618
+      },
+      "vqdm": {
+        "accuracy": 0.47,
+        "roc_auc": 0.40547999999999995,
+        "fake_recall": 0.02
+      },
+      "wukong": {
+        "accuracy": 0.685,
+        "roc_auc": 0.812944,
+        "fake_recall": 0.458
+      }
+    },
+    "sdv5": {
+      "adm": {
+        "accuracy": 0.561,
+        "roc_auc": 0.597216,
+        "fake_recall": 0.222
+      },
+      "biggan": {
+        "accuracy": 0.54,
+        "roc_auc": 0.6391840000000001,
+        "fake_recall": 0.188
+      },
+      "glide": {
+        "accuracy": 0.76,
+        "roc_auc": 0.8646680000000001,
+        "fake_recall": 0.656
+      },
+      "midjourney": {
+        "accuracy": 0.793,
+        "roc_auc": 0.887992,
+        "fake_recall": 0.71
+      },
+      "sdv5": {
+        "accuracy": 0.893,
+        "roc_auc": 0.961828,
+        "fake_recall": 0.888
+      },
+      "vqdm": {
+        "accuracy": 0.514,
+        "roc_auc": 0.559056,
+        "fake_recall": 0.136
+      },
+      "wukong": {
+        "accuracy": 0.852,
+        "roc_auc": 0.9319479999999999,
+        "fake_recall": 0.79
+      }
+    },
+    "vqdm": {
+      "adm": {
+        "accuracy": 0.763,
+        "roc_auc": 0.8848959999999999,
+        "fake_recall": 0.614
+      },
+      "biggan": {
+        "accuracy": 0.82,
+        "roc_auc": 0.9141639999999999,
+        "fake_recall": 0.746
+      },
+      "glide": {
+        "accuracy": 0.768,
+        "roc_auc": 0.8857079999999999,
+        "fake_recall": 0.632
+      },
+      "midjourney": {
+        "accuracy": 0.486,
+        "roc_auc": 0.50626,
+        "fake_recall": 0.07
+      },
+      "sdv5": {
+        "accuracy": 0.543,
+        "roc_auc": 0.615196,
+        "fake_recall": 0.188
+      },
+      "vqdm": {
+        "accuracy": 0.918,
+        "roc_auc": 0.9739799999999998,
+        "fake_recall": 0.934
+      },
+      "wukong": {
+        "accuracy": 0.524,
+        "roc_auc": 0.605384,
+        "fake_recall": 0.16
+      }
+    },
+    "wukong": {
+      "adm": {
+        "accuracy": 0.551,
+        "roc_auc": 0.626308,
+        "fake_recall": 0.234
+      },
+      "biggan": {
+        "accuracy": 0.566,
+        "roc_auc": 0.677808,
+        "fake_recall": 0.284
+      },
+      "glide": {
+        "accuracy": 0.803,
+        "roc_auc": 0.8908400000000001,
+        "fake_recall": 0.73
+      },
+      "midjourney": {
+        "accuracy": 0.728,
+        "roc_auc": 0.8315119999999999,
+        "fake_recall": 0.616
+      },
+      "sdv5": {
+        "accuracy": 0.842,
+        "roc_auc": 0.9167639999999999,
+        "fake_recall": 0.83
+      },
+      "vqdm": {
+        "accuracy": 0.534,
+        "roc_auc": 0.600236,
+        "fake_recall": 0.206
+      },
+      "wukong": {
+        "accuracy": 0.89,
+        "roc_auc": 0.953992,
+        "fake_recall": 0.906
+      }
+    }
+  }
+}

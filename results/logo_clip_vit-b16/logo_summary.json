@@ -1,0 +1,110 @@
+{
+  "name": "clip_vit-b16/logo_summary",
+  "created": "2026-12-10T10:53:26+00:00",
+  "git_commit": "4726736981d56b50cbaa473739a0331a4ed21c28",
+  "git_dirty": false,
+  "model": "clip_vit-b16",
+  "backbone": "vit-b16",
+  "hf_id": "openai/clip-vit-base-patch16",
+  "crop": 224,
+  "probe": "standardize + logistic regression",
+  "C": 1.0,
+  "pipeline": "controlled",
+  "protocol": "leave-one-generator-out",
+  "folds": {
+    "adm": {
+      "held_out": {
+        "accuracy": 0.777,
+        "roc_auc": 0.866368,
+        "fake_recall": 0.688
+      },
+      "seen": {
+        "accuracy": 0.8766666666666668,
+        "roc_auc": 0.9478006666666667,
+        "fake_recall": 0.8826666666666666
+      }
+    },
+    "biggan": {
+      "held_out": {
+        "accuracy": 0.845,
+        "roc_auc": 0.9241280000000001,
+        "fake_recall": 0.852
+      },
+      "seen": {
+        "accuracy": 0.8583333333333333,
+        "roc_auc": 0.9351566666666667,
+        "fake_recall": 0.8713333333333333
+      }
+    },
+    "glide": {
+      "held_out": {
+        "accuracy": 0.919,
+        "roc_auc": 0.988404,
+        "fake_recall": 0.988
+      },
+      "seen": {
+        "accuracy": 0.8505000000000001,
+        "roc_auc": 0.9309853333333332,
+        "fake_recall": 0.8623333333333334
+      }
+    },
+    "midjourney": {
+      "held_out": {
+        "accuracy": 0.779,
+        "roc_auc": 0.8660519999999999,
+        "fake_recall": 0.696
+      },
+      "seen": {
+        "accuracy": 0.871,
+        "roc_auc": 0.9477273333333333,
+        "fake_recall": 0.8803333333333333
+      }
+    },
+    "sdv5": {
+      "held_out": {
+        "accuracy": 0.842,
+        "roc_auc": 0.9096199999999999,
+        "fake_recall": 0.822
+      },
+      "seen": {
+        "accuracy": 0.868,
+        "roc_auc": 0.9427166666666666,
+        "fake_recall": 0.8756666666666667
+      }
+    },
+    "vqdm": {
+      "held_out": {
+        "accuracy": 0.728,
+        "roc_auc": 0.844572,
+        "fake_recall": 0.596
+      },
+      "seen": {
+        "accuracy": 0.8733333333333334,
+        "roc_auc": 0.9459466666666668,
+        "fake_recall": 0.8796666666666666
+      }
+    },
+    "wukong": {
+      "held_out": {
+        "accuracy": 0.802,
+        "roc_auc": 0.876312,
+        "fake_recall": 0.722
+      },
+      "seen": {
+        "accuracy": 0.8769999999999999,
+        "roc_auc": 0.9476399999999999,
+        "fake_recall": 0.8836666666666666
+      }
+    }
+  },
+  "mean_held_out": {
+    "accuracy": 0.8131428571428572,
+    "roc_auc": 0.8964937142857143,
+    "fake_recall": 0.7662857142857143
+  },
+  "mean_seen": {
+    "accuracy": 0.8678333333333333,
+    "roc_auc": 0.942567619047619,
+    "fake_recall": 0.8765238095238096
+  }
+}
