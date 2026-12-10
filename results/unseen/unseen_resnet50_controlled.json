@@ -1,0 +1,362 @@
+{
+  "name": "resnet50_controlled/unseen",
+  "created": "2026-12-10T19:00:51+00:00",
+  "git_commit": "ffb1cc614a1fdc4bfe4688ade374c69ed0c85bc6",
+  "git_dirty": false,
+  "protocol": "unseen",
+  "pools": {
+    "synthbuster": [
+      "dalle2",
+      "dalle3",
+      "firefly",
+      "glide",
+      "midjourney-v5",
+      "raise",
+      "stable-diffusion-1-3",
+      "stable-diffusion-1-4",
+      "stable-diffusion-2",
+      "stable-diffusion-xl"
+    ],
+    "openfake": [
+      "aurora-20-1-25",
+      "docci",
+      "ernie-image",
+      "ernie-image-turbo",
+      "flux.2-klein-9b",
+      "frames-23-1-25",
+      "gpt-image-1.5",
+      "gpt-image-2",
+      "halfmoon-4-4-25",
+      "ideogram-2.0",
+      "illustrious",
+      "lumina-17-2-25",
+      "midjourney-7",
+      "recraft-v2",
+      "recraft-v3",
+      "seedream-v5.0",
+      "sora-2",
+      "z-image-turbo"
+    ]
+  },
+  "real_groups": [
+    "docci",
+    "raise"
+  ],
+  "model": "resnet50",
+  "checkpoint": "resnet50_controlled.pt",
+  "threshold": 0.5,
+  "overall": {
+    "n": 18255,
+    "n_fake": 15756,
+    "accuracy": 0.6518761983018351,
+    "roc_auc": 0.7230309234635718,
+    "fake_recall": 0.641977659304392,
+    "real_recall": 0.7142857142857143,
+    "ece": 0.2889030158224618
+  },
+  "per_generator": {
+    "aurora-20-1-25": {
+      "n": 1782,
+      "n_fake": 282,
+      "accuracy": 0.6666666666666666,
+      "roc_auc": 0.6620070921985817,
+      "fake_recall": 0.5212765957446809,
+      "real_recall": 0.694,
+      "ece": 0.2532920068884722
+    },
+    "dalle2": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.6648324162081041,
+      "roc_auc": 0.7112822822822823,
+      "fake_recall": 0.585,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.19376410285714932
+    },
+    "dalle3": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.8034017008504252,
+      "roc_auc": 0.8833673673673674,
+      "fake_recall": 0.862,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.0851394693728426
+    },
+    "docci": {
+      "n": 1500,
+      "n_fake": 0,
+      "accuracy": 0.694,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.694,
+      "ece": 0.33553932013674287
+    },
+    "ernie-image": {
+      "n": 1813,
+      "n_fake": 313,
+      "accuracy": 0.6651958080529509,
+      "roc_auc": 0.625866879659212,
+      "fake_recall": 0.5271565495207667,
+      "real_recall": 0.694,
+      "ece": 0.26599771236945036
+    },
+    "ernie-image-turbo": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.6055,
+      "roc_auc": 0.49232733333333334,
+      "fake_recall": 0.34,
+      "real_recall": 0.694,
+      "ece": 0.3046336109890527
+    },
+    "firefly": {
+      "n": 1996,
+      "n_fake": 997,
+      "accuracy": 0.6397795591182365,
+      "roc_auc": 0.6866590763280833,
+      "fake_recall": 0.5346038114343029,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.21601479713528154
+    },
+    "flux.2-klein-9b": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.533,
+      "roc_auc": 0.17880600000000002,
+      "fake_recall": 0.05,
+      "real_recall": 0.694,
+      "ece": 0.42415532745222323
+    },
+    "frames-23-1-25": {
+      "n": 1750,
+      "n_fake": 250,
+      "accuracy": 0.6982857142857143,
+      "roc_auc": 0.7583133333333333,
+      "fake_recall": 0.724,
+      "real_recall": 0.694,
+      "ece": 0.26408166669081934
+    },
+    "glide": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.8479239619809905,
+      "roc_auc": 0.9591076076076077,
+      "fake_recall": 0.951,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.12215260826039295
+    },
+    "gpt-image-1.5": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.6045,
+      "roc_auc": 0.5193,
+      "fake_recall": 0.336,
+      "real_recall": 0.694,
+      "ece": 0.2824171645027219
+    },
+    "gpt-image-2": {
+      "n": 1967,
+      "n_fake": 467,
+      "accuracy": 0.5892221657346213,
+      "roc_auc": 0.42445967166309784,
+      "fake_recall": 0.25267665952890794,
+      "real_recall": 0.694,
+      "ece": 0.32285905804444187
+    },
+    "halfmoon-4-4-25": {
+      "n": 1690,
+      "n_fake": 190,
+      "accuracy": 0.6881656804733728,
+      "roc_auc": 0.7271070175438596,
+      "fake_recall": 0.6421052631578947,
+      "real_recall": 0.694,
+      "ece": 0.2712515125078459
+    },
+    "ideogram-2.0": {
+      "n": 1782,
+      "n_fake": 282,
+      "accuracy": 0.6930415263748597,
+      "roc_auc": 0.7458297872340426,
+      "fake_recall": 0.6879432624113475,
+      "real_recall": 0.694,
+      "ece": 0.24655353580731165
+    },
+    "illustrious": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.6545,
+      "roc_auc": 0.6648666666666667,
+      "fake_recall": 0.536,
+      "real_recall": 0.694,
+      "ece": 0.2161266680445316
+    },
+    "lumina-17-2-25": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.7515,
+      "roc_auc": 0.9153646666666666,
+      "fake_recall": 0.924,
+      "real_recall": 0.694,
+      "ece": 0.2288069263345768
+    },
+    "midjourney-7": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.6745,
+      "roc_auc": 0.7002266666666667,
+      "fake_recall": 0.616,
+      "real_recall": 0.694,
+      "ece": 0.23306402905278184
+    },
+    "midjourney-v5": {
+      "n": 1998,
+      "n_fake": 999,
+      "accuracy": 0.7902902902902903,
+      "roc_auc": 0.8680342003665327,
+      "fake_recall": 0.8358358358358359,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.08997987847656155
+    },
+    "raise": {
+      "n": 999,
+      "n_fake": 0,
+      "accuracy": 0.7447447447447447,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.30127985895437365
+    },
+    "recraft-v2": {
+      "n": 1782,
+      "n_fake": 282,
+      "accuracy": 0.6419753086419753,
+      "roc_auc": 0.5528593380614657,
+      "fake_recall": 0.36524822695035464,
+      "real_recall": 0.694,
+      "ece": 0.27250451016558785
+    },
+    "recraft-v3": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.616,
+      "roc_auc": 0.529964,
+      "fake_recall": 0.382,
+      "real_recall": 0.694,
+      "ece": 0.2877426561983349
+    },
+    "seedream-v5.0": {
+      "n": 1811,
+      "n_fake": 311,
+      "accuracy": 0.6565433462175594,
+      "roc_auc": 0.6162272240085744,
+      "fake_recall": 0.4758842443729904,
+      "real_recall": 0.694,
+      "ece": 0.2501457398407664
+    },
+    "sora-2": {
+      "n": 1883,
+      "n_fake": 383,
+      "accuracy": 0.6266595857673924,
+      "roc_auc": 0.5205117493472585,
+      "fake_recall": 0.3629242819843342,
+      "real_recall": 0.694,
+      "ece": 0.2815101430831399
+    },
+    "stable-diffusion-1-3": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.7498749374687343,
+      "roc_auc": 0.8211556556556556,
+      "fake_recall": 0.755,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.11219234016453189
+    },
+    "stable-diffusion-1-4": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.7398699349674838,
+      "roc_auc": 0.8165175175175174,
+      "fake_recall": 0.735,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.12185906191767225
+    },
+    "stable-diffusion-2": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.7563781890945472,
+      "roc_auc": 0.8330285285285285,
+      "fake_recall": 0.768,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.11044229960077126
+    },
+    "stable-diffusion-xl": {
+      "n": 1999,
+      "n_fake": 1000,
+      "accuracy": 0.8469234617308654,
+      "roc_auc": 0.9396531531531531,
+      "fake_recall": 0.949,
+      "real_recall": 0.7447447447447447,
+      "ece": 0.11105250090813669
+    },
+    "z-image-turbo": {
+      "n": 2000,
+      "n_fake": 500,
+      "accuracy": 0.637,
+      "roc_auc": 0.5873600000000001,
+      "fake_recall": 0.466,
+      "real_recall": 0.694,
+      "ece": 0.25603749922141755
+    }
+  },
+  "reliability": {
+    "edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "count": [
+      3963,
+      1132,
+      884,
+      738,
+      709,
+      685,
+      721,
+      951,
+      1223,
+      7249
+    ],
+    "mean_prob": [
+      0.031137163651534086,
+      0.1462151684893736,
+      0.2470561823390458,
+      0.3489626656137508,
+      0.44904684827088975,
+      0.5485552924392867,
+      0.6488863692700284,
+      0.7520043890057553,
+      0.8552276065675138,
+      0.9783211499925383
+    ],
+    "frac_fake": [
+      0.7330305324249307,
+      0.7482332155477032,
+      0.7839366515837104,
+      0.8265582655826558,
+      0.8265162200282088,
+      0.8335766423357664,
+      0.8959778085991679,
+      0.882229232386961,
+      0.9125102207686018,
+      0.9577872810042765
+    ]
+  }
+}

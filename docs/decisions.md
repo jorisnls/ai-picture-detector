@@ -180,3 +180,11 @@ the ImageNet reals seen in training. Without it, a model that calls everything u
 RAISE photos are ~4,300 × 2,800 px and get shrunk ~11× to 256 px; Synthbuster fakes are 512–1,024 px (shrunk 2–4×);
 OpenFake images vary. Strong downscaling smooths away fine detail, which could make real photos look "cleaner" than
 fakes. Same residual bias as D8, reported rather than hidden; the app does the same resize, so it reflects real use.
+
+**Outcome D24–D26 (notebook 05, threshold 0.5).** 18,255 images: 9 Synthbuster generators (~1,000 each), 999 RAISE
+(1 truncated TIFF in the Kaggle mirror skipped and listed in `unseen_summary.json`), 17 OpenFake generators
+(190–500 each; nano-banana-pro dropped, only 60 images), 1,500 DOCCI. Mean per-generator AUC — Synthbuster: ResNet
+0.835, B/16 0.832, L/14 0.835; OpenFake: ResNet 0.601, B/16 0.505, L/14 0.588. Real photos correctly kept — RAISE:
+0.745 / 0.530 / 0.428, DOCCI: 0.694 / 0.193 / 0.276. Consequence: the GenImage-trained models are not yet a usable
+detector for 2025–26 images; the CLIP probes call most unfamiliar real photos "fake". Training data diversity (newer
+generators + varied real photos) is the lever, not the backbone — to be decided before M5/M6.

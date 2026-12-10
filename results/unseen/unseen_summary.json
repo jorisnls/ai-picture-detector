@@ -1,0 +1,546 @@
+{
+  "preprocessing": {
+    "size": 256,
+    "format": "JPEG",
+    "jpeg_quality": 95
+  },
+  "n_scanned": 18255,
+  "n_dropped_duplicates": 0,
+  "n_dropped_balancing": 0,
+  "n_final": 18255,
+  "counts": {
+    "unseen": {
+      "aurora-20-1-25": {
+        "fake": 282
+      },
+      "dalle2": {
+        "fake": 1000
+      },
+      "dalle3": {
+        "fake": 1000
+      },
+      "docci": {
+        "real": 1500
+      },
+      "ernie-image": {
+        "fake": 313
+      },
+      "ernie-image-turbo": {
+        "fake": 500
+      },
+      "firefly": {
+        "fake": 997
+      },
+      "flux.2-klein-9b": {
+        "fake": 500
+      },
+      "frames-23-1-25": {
+        "fake": 250
+      },
+      "glide": {
+        "fake": 1000
+      },
+      "gpt-image-1.5": {
+        "fake": 500
+      },
+      "gpt-image-2": {
+        "fake": 467
+      },
+      "halfmoon-4-4-25": {
+        "fake": 190
+      },
+      "ideogram-2.0": {
+        "fake": 282
+      },
+      "illustrious": {
+        "fake": 500
+      },
+      "lumina-17-2-25": {
+        "fake": 500
+      },
+      "midjourney-7": {
+        "fake": 500
+      },
+      "midjourney-v5": {
+        "fake": 999
+      },
+      "raise": {
+        "real": 999
+      },
+      "recraft-v2": {
+        "fake": 282
+      },
+      "recraft-v3": {
+        "fake": 500
+      },
+      "seedream-v5.0": {
+        "fake": 311
+      },
+      "sora-2": {
+        "fake": 383
+      },
+      "stable-diffusion-1-3": {
+        "fake": 1000
+      },
+      "stable-diffusion-1-4": {
+        "fake": 1000
+      },
+      "stable-diffusion-2": {
+        "fake": 1000
+      },
+      "stable-diffusion-xl": {
+        "fake": 1000
+      },
+      "z-image-turbo": {
+        "fake": 500
+      }
+    }
+  },
+  "originals": {
+    "aurora-20-1-25": {
+      "fake": {
+        "formats": {
+          "PNG": 282
+        },
+        "top_sizes": {
+          "1024x768": 282
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "dalle2": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "1024x1024": 1000
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "dalle3": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "1024x1024": 841,
+          "1792x1024": 85,
+          "1024x1792": 74
+        },
+        "n_distinct_sizes": 3
+      }
+    },
+    "docci": {
+      "real": {
+        "formats": {
+          "JPEG": 1500
+        },
+        "top_sizes": {
+          "2048x1536": 822,
+          "1536x2048": 322,
+          "2048x1535": 104,
+          "1535x2048": 61,
+          "480x360": 39
+        },
+        "n_distinct_sizes": 42
+      }
+    },
+    "ernie-image": {
+      "fake": {
+        "formats": {
+          "PNG": 194,
+          "JPEG": 110,
+          "WEBP": 9
+        },
+        "top_sizes": {
+          "1024x1536": 59,
+          "848x1264": 55,
+          "1024x1024": 44,
+          "720x1280": 17,
+          "880x1184": 16
+        },
+        "n_distinct_sizes": 50
+      }
+    },
+    "ernie-image-turbo": {
+      "fake": {
+        "formats": {
+          "JPEG": 244,
+          "PNG": 178,
+          "WEBP": 78
+        },
+        "top_sizes": {
+          "1024x1536": 136,
+          "1024x1024": 98,
+          "1056x1824": 60,
+          "1248x1824": 42,
+          "848x1264": 23
+        },
+        "n_distinct_sizes": 34
+      }
+    },
+    "firefly": {
+      "fake": {
+        "formats": {
+          "JPEG": 997
+        },
+        "top_sizes": {
+          "2304x1792": 271,
+          "1792x2304": 250,
+          "2048x2048": 242,
+          "2688x1536": 234
+        },
+        "n_distinct_sizes": 4
+      }
+    },
+    "flux.2-klein-9b": {
+      "fake": {
+        "formats": {
+          "JPEG": 492,
+          "PNG": 8
+        },
+        "top_sizes": {
+          "1024x1024": 486,
+          "1632x2448": 8,
+          "720x1280": 3,
+          "832x1216": 2,
+          "2730x4096": 1
+        },
+        "n_distinct_sizes": 5
+      }
+    },
+    "frames-23-1-25": {
+      "fake": {
+        "formats": {
+          "PNG": 250
+        },
+        "top_sizes": {
+          "1920x1088": 250
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "glide": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "256x256": 1000
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "gpt-image-1.5": {
+      "fake": {
+        "formats": {
+          "PNG": 315,
+          "JPEG": 179,
+          "WEBP": 6
+        },
+        "top_sizes": {
+          "1024x1536": 306,
+          "1536x1024": 95,
+          "1024x1024": 28,
+          "4096x6144": 18,
+          "2728x4096": 10
+        },
+        "n_distinct_sizes": 30
+      }
+    },
+    "gpt-image-2": {
+      "fake": {
+        "formats": {
+          "JPEG": 352,
+          "PNG": 106,
+          "WEBP": 9
+        },
+        "top_sizes": {
+          "1024x1536": 236,
+          "1024x1024": 70,
+          "1536x1024": 44,
+          "2400x3200": 23,
+          "2160x3240": 22
+        },
+        "n_distinct_sizes": 38
+      }
+    },
+    "halfmoon-4-4-25": {
+      "fake": {
+        "formats": {
+          "PNG": 190
+        },
+        "top_sizes": {
+          "1248x832": 166,
+          "1360x768": 19,
+          "1168x880": 4,
+          "1024x1024": 1
+        },
+        "n_distinct_sizes": 4
+      }
+    },
+    "ideogram-2.0": {
+      "fake": {
+        "formats": {
+          "PNG": 282
+        },
+        "top_sizes": {
+          "1280x800": 282
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "illustrious": {
+      "fake": {
+        "formats": {
+          "PNG": 123,
+          "JPEG": 355,
+          "WEBP": 22
+        },
+        "top_sizes": {
+          "832x1216": 173,
+          "1280x1856": 49,
+          "1024x1024": 39,
+          "1664x2432": 38,
+          "1248x1824": 22
+        },
+        "n_distinct_sizes": 78
+      }
+    },
+    "lumina-17-2-25": {
+      "fake": {
+        "formats": {
+          "PNG": 500
+        },
+        "top_sizes": {
+          "1024x1024": 500
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "midjourney-7": {
+      "fake": {
+        "formats": {
+          "PNG": 500
+        },
+        "top_sizes": {
+          "1024x1024": 174,
+          "1456x816": 116,
+          "896x1344": 47,
+          "816x1456": 47,
+          "1344x896": 30
+        },
+        "n_distinct_sizes": 29
+      }
+    },
+    "midjourney-v5": {
+      "fake": {
+        "formats": {
+          "PNG": 999
+        },
+        "top_sizes": {
+          "1360x896": 570,
+          "1344x896": 182,
+          "896x1360": 158,
+          "896x1344": 88,
+          "1024x1024": 1
+        },
+        "n_distinct_sizes": 5
+      }
+    },
+    "raise": {
+      "real": {
+        "formats": {
+          "TIFF": 999
+        },
+        "top_sizes": {
+          "4928x3264": 571,
+          "4288x2848": 177,
+          "3264x4928": 157,
+          "2848x4288": 86,
+          "3008x2000": 6
+        },
+        "n_distinct_sizes": 6
+      }
+    },
+    "recraft-v2": {
+      "fake": {
+        "formats": {
+          "PNG": 282
+        },
+        "top_sizes": {
+          "1024x1024": 282
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "recraft-v3": {
+      "fake": {
+        "formats": {
+          "JPEG": 500
+        },
+        "top_sizes": {
+          "600x600": 271,
+          "600x1066": 53,
+          "600x800": 41,
+          "600x750": 26,
+          "600x338": 24
+        },
+        "n_distinct_sizes": 14
+      }
+    },
+    "seedream-v5.0": {
+      "fake": {
+        "formats": {
+          "JPEG": 278,
+          "PNG": 33
+        },
+        "top_sizes": {
+          "1728x2304": 110,
+          "2560x1440": 76,
+          "2048x2048": 39,
+          "1440x2560": 20,
+          "2304x1728": 17
+        },
+        "n_distinct_sizes": 27
+      }
+    },
+    "sora-2": {
+      "fake": {
+        "formats": {
+          "JPEG": 287,
+          "PNG": 76,
+          "WEBP": 20
+        },
+        "top_sizes": {
+          "1024x1536": 316,
+          "1536x1024": 19,
+          "2560x3840": 14,
+          "1024x1024": 13,
+          "2048x3072": 7
+        },
+        "n_distinct_sizes": 17
+      }
+    },
+    "stable-diffusion-1-3": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "512x512": 1000
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "stable-diffusion-1-4": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "512x512": 1000
+        },
+        "n_distinct_sizes": 1
+      }
+    },
+    "stable-diffusion-2": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "1600x640": 53,
+          "1472x704": 48,
+          "768x1344": 45,
+          "1088x896": 44,
+          "704x1408": 43
+        },
+        "n_distinct_sizes": 26
+      }
+    },
+    "stable-diffusion-xl": {
+      "fake": {
+        "formats": {
+          "PNG": 1000
+        },
+        "top_sizes": {
+          "1600x640": 53,
+          "1472x704": 48,
+          "768x1344": 45,
+          "1088x896": 44,
+          "704x1408": 43
+        },
+        "n_distinct_sizes": 26
+      }
+    },
+    "z-image-turbo": {
+      "fake": {
+        "formats": {
+          "PNG": 108,
+          "JPEG": 392
+        },
+        "top_sizes": {
+          "1024x1024": 293,
+          "832x1216": 51,
+          "2688x3840": 21,
+          "864x1152": 18,
+          "1328x1944": 14
+        },
+        "n_distinct_sizes": 69
+      }
+    }
+  },
+  "sources": {
+    "synthbuster": "erengencturk/synthbuster",
+    "raise": "ngovanphuong2604/synthbuster-real-raise-part",
+    "openfake": "ComplexDataLab/OpenFake"
+  },
+  "pools": {
+    "openfake": [
+      "aurora-20-1-25",
+      "docci",
+      "ernie-image",
+      "ernie-image-turbo",
+      "flux.2-klein-9b",
+      "frames-23-1-25",
+      "gpt-image-1.5",
+      "gpt-image-2",
+      "halfmoon-4-4-25",
+      "ideogram-2.0",
+      "illustrious",
+      "lumina-17-2-25",
+      "midjourney-7",
+      "recraft-v2",
+      "recraft-v3",
+      "seedream-v5.0",
+      "sora-2",
+      "z-image-turbo"
+    ],
+    "synthbuster": [
+      "dalle2",
+      "dalle3",
+      "firefly",
+      "glide",
+      "midjourney-v5",
+      "raise",
+      "stable-diffusion-1-3",
+      "stable-diffusion-1-4",
+      "stable-diffusion-2",
+      "stable-diffusion-xl"
+    ]
+  },
+  "openfake_quota": {
+    "per_generator": 500,
+    "n_real": 1500,
+    "min_images": 100
+  },
+  "openfake_dropped_small": {
+    "nano-banana-pro": 60
+  },
+  "unreadable": [
+    "ngovanphuong2604/synthbuster-real-raise-part/r0bf7f938t.TIF"
+  ]
+}

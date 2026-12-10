@@ -120,3 +120,38 @@ Plain-English explanations of each part, written so the owner can defend it in a
 - **Practical note.** The whole run (tests + two backbones + all experiments) took ~21 minutes on one T4; extracting
   the L/14 embeddings was most of it.
 
+
+## M4 — Never-seen generators (phase B)
+- **What "unseen" means here.** The models were trained only on GenImage (7 generators from 2022–23, ImageNet real
+  photos). Nothing was retrained. We just scored them on 18,255 images from places they never saw: Synthbuster (9
+  generators of the same era, real photos from the RAISE camera collection) and OpenFake (17 generators from
+  2025–26 such as Flux.2, GPT-image-2, Midjourney 7, Sora 2, real photos from DOCCI). Chart:
+  `results/plots/unseen/unseen.png`.
+- **How to read the chart.** For fake generators the bar is "share of fakes caught". For the two real groups
+  (marked "(real)") it is "share of real photos correctly let through". A model that shouts "fake!" at everything
+  gets tall fake bars and a tiny real bar — so always look at both.
+- **Results (AUC = how well the score separates real from fake, 0.5 = guessing):**
+
+  | model | 2022–23 generators | 2025–26 generators | RAISE reals kept | DOCCI reals kept |
+  |---|---|---|---|---|
+  | ResNet-50 | 0.835 | **0.601** | **0.745** | **0.694** |
+  | CLIP ViT-B/16 + probe | 0.832 | 0.505 | 0.530 | 0.193 |
+  | CLIP ViT-L/14 + probe | 0.835 | 0.588 | 0.428 | 0.276 |
+
+- **What it means.**
+  - On the 2022–23 generators all three models do fine (~0.83). Related ones are easiest: GLIDE (also in
+    training) ~0.92–0.96; Stable Diffusion 1.x, close to GenImage's SD 1.5, ~0.80–0.83.
+  - On the 2025–26 generators every model is close to guessing. ResNet even scores Flux.2 and GPT-image-2 as
+    *more real than real photos* (AUC 0.18 and 0.42): these images are cleaner than what it learned "fake" looks like.
+  - CLIP catches more fakes (87 % vs. 64 %), but only because it calls almost everything unfamiliar fake: it flags
+    72 % of DOCCI real photos. In an app that means most of your own photos would be labelled AI. That is the
+    phase-A lesson again, stronger: a detector only generalises as far as the variety of its training data.
+    Phase A's "CLIP generalises better" held inside one era, not across eras.
+  - Known side effect (D26): RAISE photos are huge and get shrunk ~11× before scoring, which changes how they look.
+    It is the same resize the app does, so it reflects real use.
+- **So what.** A detector trained on GenImage alone is not shippable for today's images. The next step is to add
+  newer generators and more varied real photos to *training*, keeping this unseen set (or a held-out part of it)
+  as the honest final test.
+- **Practical note.** Building the set (CPU notebook, ~68 GB OpenFake streamed shard by shard) took about an hour;
+  scoring all three models on a T4 about 18 minutes. One RAISE photo in the Kaggle mirror is truncated and was
+  skipped (listed in `unseen_summary.json`).
