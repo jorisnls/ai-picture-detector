@@ -67,6 +67,7 @@ def test_build_end_to_end(synthbuster_tree, openfake_shard, tmp_path, monkeypatc
         ("openfake", "flux.2-klein", 1): 3, ("openfake", "docci", 0): 2,
     }  # fmt: skip
     assert s["openfake_dropped_small"] == {"gpt-image-2": 1}
+    assert s["unreadable"] == [f"{unseen.RAISE_SLUG}/synthbuster_real_raise/broken.TIF"]
     assert s["pools"]["openfake"] == ["docci", "flux.2-klein"]
     for r in records:  # every image went through the canonical preprocessing
         with Image.open(out / r.path) as img:

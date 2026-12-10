@@ -92,4 +92,7 @@ def synthbuster_tree(tmp_path):
         (reals / "synthbuster_real_raise" / f"r{i}.TIF").write_bytes(
             _image_bytes(600, 400, 100 + i, "TIFF")
         )
+    # damaged file like the one in the Kaggle RAISE mirror: opens, but fails to decode
+    good = _image_bytes(600, 400, 200, "TIFF")
+    (reals / "synthbuster_real_raise" / "broken.TIF").write_bytes(good[: len(good) // 2])
     return fakes, reals

@@ -18,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from ml.data.manifest import FAKE, REAL, Record, dedupe, write_csv
 from ml.data.prepare import LABEL_NAMES, _process, summarize
@@ -30,6 +30,7 @@ OPENFAKE_REPO = "ComplexDataLab/OpenFake"
 OPENFAKE_REAL = "docci"  # the only OpenFake real source we use
 MIN_IMAGES = 100  # generators with fewer kept images are dropped (too noisy to report)
 SPLIT = "unseen"
+BROKEN = (OSError, UnidentifiedImageError)  # truncated/corrupt files: skipped and listed
 
 
 def pool(record: Record) -> str:
@@ -49,18 +50,31 @@ def _with_path(r: Record, pool_name: str) -> Record:
     return replace(r, path=f"images/{SPLIT}/{pool_name}/{r.generator}/{name}")
 
 
-def scan_synthbuster(fakes_root: Path, raise_root: Path) -> list[Record]:
-    """Fakes: <gen>/*.png anywhere below fakes_root. Reals: *.tif anywhere below raise_root."""
+def _try_process(job: tuple[Path, Path]) -> bool:
+    """prepare._process, but a file that can't be decoded returns False instead of crashing."""
+    try:
+        _process(job)
+        return True
+    except BROKEN:
+        return False
+
+
+def scan_synthbuster(fakes_root: Path, raise_root: Path) -> tuple[list[Record], list[str]]:
+    """Fakes: <gen>/*.png anywhere below fakes_root. Reals: *.tif anywhere below raise_root.
+    Returns (records, sources of files that can't even be opened)."""
     found = [(f, FAKE, f.parent.name, SYNTHBUSTER_SLUG, fakes_root)
              for f in sorted(Path(fakes_root).rglob("*.png"))]  # fmt: skip
     found += [(f, REAL, "raise", RAISE_SLUG, raise_root)
               for f in sorted(Path(raise_root).rglob("*"))
               if f.suffix.lower() in (".tif", ".tiff")]  # fmt: skip
-    records = []
+    records, broken = [], []
     for f, label, gen, slug, root in found:
-        r = _record(f.read_bytes(), label, gen, f"{slug}/{f.relative_to(root).as_posix()}")
-        records.append(_with_path(r, "synthbuster"))
-    return dedupe(records)
+        source = f"{slug}/{f.relative_to(root).as_posix()}"
+        try:
+            records.append(_with_path(_record(f.read_bytes(), label, gen, source), "synthbuster"))
+        except BROKEN:
+            broken.append(source)
+    return dedupe(records), broken
 
 
 def wanted(row: dict, counts: Counter, seen: set, per_generator: int, n_real: int) -> bool:
@@ -84,13 +98,15 @@ def _openfake_shards():
         path.unlink(missing_ok=True)
 
 
-def collect_openfake(out: Path, per_generator: int, n_real: int, shards=None) -> list[Record]:
+def collect_openfake(
+    out: Path, per_generator: int, n_real: int, shards=None
+) -> tuple[list[Record], list[str]]:
     """Read shards row group by row group: metadata first, image bytes only where needed.
-    Writes the preprocessed images and returns their records."""
+    Writes the preprocessed images; returns (records, sources of undecodable images)."""
     import pyarrow.parquet as pq
 
     meta_cols = ["label", "model", "type", "image_sha256"]
-    counts, seen, records = Counter(), set(), []
+    counts, seen, records, broken = Counter(), set(), [], []
     for shard in shards if shards is not None else _openfake_shards():
         pf = pq.ParquetFile(shard)
         for g in range(pf.num_row_groups):
@@ -107,15 +123,19 @@ def collect_openfake(out: Path, per_generator: int, n_real: int, shards=None) ->
             for i in take:
                 row = rows[i]
                 label = REAL if row["label"] == "real" else FAKE
-                data = images[i]["bytes"]
-                r = _record(data, label, row["model"], f"{OPENFAKE_REPO}/{shard.name}#{g}:{i}")
-                r = _with_path(r, "openfake")
-                with Image.open(io.BytesIO(data)) as img:
-                    jpg = preprocess(img)
+                data, source = images[i]["bytes"], f"{OPENFAKE_REPO}/{shard.name}#{g}:{i}"
+                try:
+                    r = _with_path(_record(data, label, row["model"], source), "openfake")
+                    with Image.open(io.BytesIO(data)) as img:
+                        jpg = preprocess(img)
+                except BROKEN:
+                    counts[row["model"]] -= 1  # free the quota slot for another image
+                    broken.append(source)
+                    continue
                 (out / r.path).parent.mkdir(parents=True, exist_ok=True)
                 (out / r.path).write_bytes(jpg)
                 records.append(r)
-    return records
+    return records, broken
 
 
 def drop_small(records: list[Record], out: Path) -> tuple[list[Record], dict]:
@@ -131,18 +151,22 @@ def drop_small(records: list[Record], out: Path) -> tuple[list[Record], dict]:
 def build(synthbuster, raise_dir, out, openfake=True, per_generator=500, n_real=1500,
           workers=None, shards=None) -> dict:  # fmt: skip
     out = Path(out)
-    records = scan_synthbuster(synthbuster, raise_dir)
+    records, broken = scan_synthbuster(synthbuster, raise_dir)
     roots = {SYNTHBUSTER_SLUG: Path(synthbuster), RAISE_SLUG: Path(raise_dir)}
     jobs = []
     for r in records:
         slug = SYNTHBUSTER_SLUG if r.source.startswith(SYNTHBUSTER_SLUG + "/") else RAISE_SLUG
         jobs.append((roots[slug] / r.source.removeprefix(slug + "/"), out / r.path))
     with ProcessPoolExecutor(workers) as pool_:
-        list(pool_.map(_process, jobs, chunksize=16))
-    print(f"synthbuster + raise: {len(records)} images", flush=True)
+        ok = list(pool_.map(_try_process, jobs, chunksize=16))
+    broken += [r.source for r, good in zip(records, ok, strict=True) if not good]
+    records = [r for r, good in zip(records, ok, strict=True) if good]
+    print(f"synthbuster + raise: {len(records)} images, {len(broken)} unreadable", flush=True)
     dropped = {}
     if openfake:
-        of, dropped = drop_small(collect_openfake(out, per_generator, n_real, shards), out)
+        of, of_broken = collect_openfake(out, per_generator, n_real, shards)
+        broken += of_broken
+        of, dropped = drop_small(of, out)
         print(f"openfake: {len(of)} images", flush=True)
         records += of
     write_csv(records, out / f"{SPLIT}.csv")
@@ -156,6 +180,7 @@ def build(synthbuster, raise_dir, out, openfake=True, per_generator=500, n_real=
         },  # fmt: skip
         openfake_quota={"per_generator": per_generator, "n_real": n_real, "min_images": MIN_IMAGES},
         openfake_dropped_small=dropped,
+        unreadable=broken,
     )
     (out / f"{SPLIT}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary
@@ -172,7 +197,8 @@ def main(argv=None) -> None:
     args = p.parse_args(argv)
     s = build(args.synthbuster, args.raise_dir, args.out, not args.no_openfake,
               args.per_generator, args.n_real)  # fmt: skip
-    print(json.dumps({k: s[k] for k in ("n_final", "counts", "openfake_dropped_small")}, indent=2))
+    keys = ("n_final", "counts", "openfake_dropped_small", "unreadable")
+    print(json.dumps({k: s[k] for k in keys}, indent=2))
 
 
 if __name__ == "__main__":
