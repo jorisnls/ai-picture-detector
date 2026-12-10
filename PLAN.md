@@ -48,3 +48,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [ ] README: results charts, demo GIF, limitations
 - [ ] Model card
 - [ ] Optional: blog post / write-up
+
+## M9 — Better model (D27)
+- [ ] Add newer generators and more varied real photos to training (keep the M4 unseen set, or a held-out part, as the final test)
+- [ ] Retrain, re-score on the unseen set, swap the improved weights into the app

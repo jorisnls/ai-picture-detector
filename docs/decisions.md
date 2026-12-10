@@ -188,3 +188,10 @@ fakes. Same residual bias as D8, reported rather than hidden; the app does the s
 0.745 / 0.530 / 0.428, DOCCI: 0.694 / 0.193 / 0.276. Consequence: the GenImage-trained models are not yet a usable
 detector for 2025–26 images; the CLIP probes call most unfamiliar real photos "fake". Training data diversity (newer
 generators + varied real photos) is the lever, not the backbone — to be decided before M5/M6.
+
+## D27 — Build the app first, improve the model afterwards
+Owner's call after M4 phase B showed no model generalises to 2025–26 generators. M5–M6 continue with the current
+models (the pipeline, export and app don't depend on which weights go in); a new milestone M9 retrains on more
+varied data and swaps the weights in. The app must state honestly that it is unreliable on the newest generators.
+Which model ships in M6 (ResNet: fewer false alarms on real photos; CLIP L/14: better within known generators but
+flags most unfamiliar real photos) is decided in M6.
