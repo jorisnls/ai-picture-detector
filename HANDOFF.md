@@ -14,7 +14,7 @@ decision in `docs/decisions.md`; write plain English in `docs/learnings.md`; com
 |---|---|
 | 0. impeccable design skill, project scope | done (`.claude/skills/impeccable/`, copied from the official repo at bd7958f; no hooks, no subagents; telemetry off in `~/.impeccable/config.json`) |
 | 1. Export code `ml/export/onnx.py` + tests | done, pushed |
-| 2. Kaggle notebook `notebooks/07_export` (`jorisnls/aipd-07-export`, CPU) | pushed and run as version 1. Status at handoff: **see "Kaggle run" below** |
+| 2. Kaggle notebook `notebooks/07_export` (`jorisnls/aipd-07-export`, CPU) | version 1 ran and **failed the D31 criteria, nothing shipped**. Needs an owner decision and a re-run: see "Kaggle run" / A0 |
 | 3. Web app `web/` | built, unit-tested, build passes. Never run with a real model yet |
 | 4. Deploy workflow `.github/workflows/pages.yml` | written and committed locally. GitHub Pages is **not enabled** on the repo |
 | 5. Close-out (PLAN, decisions outcome, learnings) | D30–D33 drafted. Outcome numbers, PLAN tick and learnings still missing |
@@ -26,8 +26,36 @@ Nothing is left running (dev server stopped).
 
 ## Kaggle run
 
-<!-- KAGGLE_STATUS -->
-Status at handoff: still running when this file was written (pushed 21:45, CPU-only).
+**Version 1 result: ERROR, on purpose. Neither candidate passed D31, so nothing was shipped.** The run itself worked:
+it exported, quantized and compared all 7,000 test images, then stopped with
+`no candidate passed the D31 criteria; nothing shipped`. That means no `detector.onnx` and **no fixtures** were
+written. The output is already downloaded to `checkpoints/export/` (gitignored): `results/export/export_resnet50.json`,
+`results/models/resnet50_cam_{fp32,int8}.onnx`, the log, and a leftover `repo/` folder you can ignore.
+
+| | size | AUC | accuracy | max \|Δlogit\| | max \|Δcam\| | D31 |
+|---|---|---|---|---|---|---|
+| PyTorch (reference) | – | 0.9802 | 0.9291 | – | – | – |
+| fp32 ONNX | 89.6 MB | 0.9802 | 0.9291 | 5.7e-5 | **0.0012** | FAIL (cam limit 1e-3) |
+| int8 ONNX | 22.9 MB | 0.7964 | 0.7244 | 16.8 | 135.6 | FAIL (AUC −0.184, acc −0.205) |
+
+int8 per generator: ADM 0.67, BigGAN 0.57, VQDM 0.55 … It calls most fakes real (fake recall 0.60, real recall 0.85).
+
+### A0. Owner decision first (it changes a pre-fixed criterion, so don't decide it yourself)
+1. **fp32 failed only on a badly specified criterion.** Its numbers equal PyTorch's, but the 1e-3 limit was
+   *absolute*, and the cam cells are per-cell logits with a much larger range than the overall logit, so float32
+   rounding reaches 0.0012. Proposed fix: judge the cam by a *relative* tolerance (e.g. max |Δcam| ≤ 1e-4 × max |cam|),
+   or accept fp32 by its logit/AUC/accuracy agreement. Present this honestly to the owner as "the criterion was
+   wrong, not the model", and record it in D31 as a post-hoc change with its reason. Don't hide it.
+2. **int8 is genuinely broken**, not a near miss. Choose with the owner (one simple question):
+   - **(a) ship fp32**: 89.6 MB, under GitHub's 100 MB file limit, but a slow first load. Simplest.
+   - **(b) one more quantization attempt** in `ml/export/onnx.py`: exclude the head (the CAM 1×1 conv + ReduceMean)
+     via `nodes_to_exclude`, use `CalibrationMethod.Percentile` or `Entropy` instead of MinMax, and maybe more
+     calibration images. Same D31 bar; if it fails again, ship fp32.
+   My recommendation: (b) once, with (a) as the fallback. It is a single extra CPU run and saves ~67 MB per visitor.
+3. Then update `passes()` (and its test) as decided, commit, push, `.venv/bin/kaggle kernels push -p notebooks/07_export`,
+   and wait (v1 took ~45 min on CPU). The run must succeed to produce `detector.onnx` **and the fixtures**.
+   If no quantization is needed (option a), consider skipping it to save time.
+4. Add `run("rm -rf repo")` handling: on failure the repo clone ended up in the output. Cosmetic only.
 
 Check: `.venv/bin/kaggle kernels status jorisnls/aipd-07-export`
 - `COMPLETE`: continue with step A.
@@ -40,7 +68,7 @@ Check: `.venv/bin/kaggle kernels status jorisnls/aipd-07-export`
 
 ## Remaining steps
 
-### A. Fetch the export output (local, gitignored)
+### A. Fetch the export output of the successful re-run (local, gitignored; delete the old `checkpoints/export/` first)
 ```sh
 .venv/bin/kaggle kernels output jorisnls/aipd-07-export -p checkpoints/export
 ```
