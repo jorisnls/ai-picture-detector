@@ -154,3 +154,29 @@ Phase A (probe, LOGO, matrix) needs only GenImage and the cached embeddings. Pha
 needs a data-sourcing decision: the documented academic option on Kaggle (Synthbuster: DALL-E 2/3, Firefly, Midjourney
 v5, SDXL; RAISE photos as reals) lacks Flux/GPT-image, and the Kaggle sets that have them are scraped with unclear
 provenance. Phase B gets its own decision once candidate sources are checked.
+
+## D24 — Unseen-generator test set: Synthbuster + RAISE, OpenFake + DOCCI (`ml/data/unseen.py`)
+Test only — no model ever trains on it. Two generations of generators, each with its own kind of real photo:
+- **Synthbuster** (Bammey 2023; Kaggle mirror `erengencturk/synthbuster`, complete: 9 × 1,000): DALL-E 2, DALL-E 3,
+  Firefly, Midjourney v5, SD 1.3/1.4/2/XL, GLIDE. Reals: the 1,000 **RAISE** camera photos whose descriptions were
+  used as prompts (`ngovanphuong2604/synthbuster-real-raise-part`). GLIDE and Midjourney v5 are also in GenImage, and
+  SD 1.x is close to GenImage's SD 1.5 — reported, but they are "related", not truly unseen.
+- **OpenFake** test split (arXiv 2509.09495, Hugging Face `ComplexDataLab/OpenFake`, CC-BY-NC-4.0, one generator name
+  per image): 2025–26 generators (Flux.2, GPT-image, Midjourney 7, Nano Banana, Seedream, …). Up to 500 per generator;
+  generators with < 100 images dropped. Reals: up to 1,500 **DOCCI** photos.
+  Excluded: OpenFake's ImageNet reals (our training reals are ImageNet → possible overlap, and they wouldn't test
+  unfamiliar photos) and video-frame generators (the app takes photos).
+The 68 GB OpenFake test split is read once, shard by shard, in a CPU-only notebook; images are never redistributed
+(non-commercial licence; evaluation only). Everything goes through the training preprocessing (D8).
+Rejected: scraped Kaggle sets with Flux/GPT-image images (unknown provenance, generator labels not trustworthy).
+
+## D25 — Pooled reals for scoring (`ml/eval/metrics.evaluate(..., pools=...)`)
+In GenImage each generator has its own matched real photos; here one real set serves every generator of a source.
+So a fake generator is scored on its fakes **plus all reals of its source**, keeping per-generator AUC defined, and
+the reals are also scored on their own: `real_recall` on RAISE/DOCCI is the false-alarm check on real photos unlike
+the ImageNet reals seen in training. Without it, a model that calls everything unfamiliar "fake" would look great.
+
+## D26 — Known bias in the unseen set: very different original sizes
+RAISE photos are ~4,300 × 2,800 px and get shrunk ~11× to 256 px; Synthbuster fakes are 512–1,024 px (shrunk 2–4×);
+OpenFake images vary. Strong downscaling smooths away fine detail, which could make real photos look "cleaner" than
+fakes. Same residual bias as D8, reported rather than hidden; the app does the same resize, so it reflects real use.
