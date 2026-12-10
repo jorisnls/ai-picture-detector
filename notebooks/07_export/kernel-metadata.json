@@ -1,0 +1,18 @@
+{
+  "id": "jorisnls/aipd-07-export",
+  "title": "aipd-07-export",
+  "code_file": "07_export.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "yangsangtai/tiny-genimage"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-02-resnet-baseline"
+  ]
+}

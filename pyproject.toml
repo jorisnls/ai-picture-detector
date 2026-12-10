@@ -8,6 +8,7 @@ dependencies = ["pillow", "numpy", "scikit-learn", "matplotlib"]
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "kaggle", "six", "pyarrow"]  # six: undeclared kaggle dependency
 unseen = ["pyarrow", "huggingface_hub"]  # OpenFake download (ml.data.unseen)
+export = ["onnx", "onnxruntime"]  # ONNX export + parity (ml.export.onnx)
 
 [build-system]
 requires = ["setuptools>=68"]
