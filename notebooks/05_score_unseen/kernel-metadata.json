@@ -1,0 +1,18 @@
+{
+  "id": "jorisnls/aipd-05-score-unseen",
+  "title": "aipd-05-score-unseen",
+  "code_file": "05_score_unseen.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-02-resnet-baseline",
+    "jorisnls/aipd-03-clip-probe",
+    "jorisnls/aipd-04-prepare-unseen"
+  ]
+}

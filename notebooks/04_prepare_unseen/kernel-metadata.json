@@ -1,0 +1,16 @@
+{
+  "id": "jorisnls/aipd-04-prepare-unseen",
+  "title": "aipd-04-prepare-unseen",
+  "code_file": "04_prepare_unseen.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "erengencturk/synthbuster",
+    "ngovanphuong2604/synthbuster-real-raise-part"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
