@@ -1,6 +1,6 @@
 from ml.eval import plots
 from ml.eval.metrics import evaluate, write_metrics
-from ml.eval.protocol import run_logo
+from ml.eval.protocol import cross_generator, run_logo
 
 LABELS = [0, 1] * 4
 GENS = ["adm"] * 4 + ["biggan"] * 4
@@ -41,3 +41,18 @@ def test_shortcut_plot(tmp_path):
             files.append(str(path))
     written = plots.main([*files, "--out", str(tmp_path / "p")])
     assert "shortcut.png" in {p.name for p in written}
+
+
+def test_logo_compare_and_cross_generator_plots(tmp_path, logo_records):
+    files = []
+    for name, p in (("model_a", 0.7), ("model_b", 0.6)):
+        run_logo(logo_records, lambda tr, va, te, p=p: [p if r.label else 0.3 for r in te],
+                 tmp_path / name, name)  # fmt: skip
+        files.append(str(tmp_path / name / "logo_summary.json"))
+    cross_generator(logo_records, lambda tr, va, te: [0.7 if r.label else 0.3 for r in te],
+                    tmp_path / "cross", "model_a")  # fmt: skip
+    files.append(str(tmp_path / "cross" / "cross_generator_summary.json"))
+    written = plots.main([*files, "--out", str(tmp_path / "p")])
+    names = {p.name for p in written}
+    assert {"logo_compare.png", "cross_model_a.png"} <= names
+    assert all(p.stat().st_size > 1000 for p in written)

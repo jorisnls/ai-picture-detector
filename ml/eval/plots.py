@@ -5,6 +5,8 @@ python -m ml.eval.plots results/a.json [results/b.json ...] --out results/plots
 - metrics JSONs (one per experiment) -> per_generator_accuracy.png, reliability.png
 - metrics JSONs with train/test_pipeline -> shortcut.png (M3 2x2, D16)
 - logo_summary.json files           -> logo_<name>.png (seen vs. held-out per generator)
+- >= 2 logo_summary.json files      -> logo_compare.png (held-out accuracy, one series per model)
+- cross_generator_summary.json      -> cross_<name>.png (train-on-A / test-on-B heatmap)
 """
 
 import argparse
@@ -15,12 +17,18 @@ import matplotlib
 
 matplotlib.use("Agg")  # no display needed (Kaggle, CI, tests)
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 # Fixed categorical order (dataviz reference palette): colour follows the experiment's position
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 SURFACE, INK, INK_2, MUTED, GRID, AXIS = (
     "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 )  # fmt: skip
+
+# Sequential blue ramp (dataviz reference palette, steps 100 -> 700) for heatmaps
+BLUES = LinearSegmentedColormap.from_list(
+    "blues", ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
+)
 
 
 def _axes(figsize=(8, 4)):
@@ -133,6 +141,55 @@ def logo(summary: dict, path: Path) -> None:
     _finish(fig, ax, f"Leave-one-generator-out: {summary['name'].split('/')[0]}", path, True)
 
 
+def logo_compare(summaries: list[dict], path: Path) -> None:
+    """Held-out accuracy per generator, one series per model: which model generalizes better."""
+    gens = sorted({g for s in summaries for g in s["folds"]})
+    series = [
+        (s["name"].split("/")[0],
+         [s["folds"].get(g, {}).get("held_out", {}).get("accuracy") for g in gens]
+         + [s["mean_held_out"]["accuracy"]])
+        for s in summaries
+    ]  # fmt: skip
+    fig, ax = _axes()
+    _grouped_bars(ax, gens + ["mean"], series)
+    ax.set_xlabel("generator left out of training (accuracy on it)", color=INK_2, fontsize=9)
+    ax.set_ylabel("accuracy", color=INK_2, fontsize=9)
+    _finish(fig, ax, "Unseen generators: accuracy on the generator left out", path, True)
+
+
+def cross_generator(summary: dict, path: Path) -> None:
+    """Heatmap: row = the only generator trained on, column = generator tested on."""
+    gens = sorted(summary["matrix"])
+    acc = [[summary["matrix"][a][b]["accuracy"] for b in gens] for a in gens]
+    fig, ax = plt.subplots(figsize=(6.5, 5.5), dpi=150)
+    fig.patch.set_facecolor(SURFACE)
+    im = ax.imshow(acc, cmap=BLUES, vmin=0.5, vmax=1.0)
+    for i in range(len(gens)):
+        for j in range(len(gens)):
+            v = acc[i][j]
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8,
+                    color=SURFACE if v >= 0.72 else INK)  # fmt: skip
+    for k in range(len(gens) + 1):  # 2px surface gaps between cells
+        ax.axhline(k - 0.5, color=SURFACE, linewidth=2)
+        ax.axvline(k - 0.5, color=SURFACE, linewidth=2)
+    ax.set_xticks(range(len(gens)), gens, rotation=30, ha="right")
+    ax.set_yticks(range(len(gens)), gens)
+    ax.tick_params(colors=INK_2, length=0, labelsize=9)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_xlabel("tested on", color=INK_2, fontsize=9)
+    ax.set_ylabel("trained only on", color=INK_2, fontsize=9)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    cb.set_label("accuracy (0.5 = chance)", color=INK_2, fontsize=9)
+    cb.ax.tick_params(colors=INK_2, labelsize=8, length=0)
+    cb.outline.set_visible(False)
+    title = f"Cross-generator accuracy: {summary['name'].split('/')[0]}"
+    ax.set_title(title, loc="left", color=INK, fontsize=11, pad=12)
+    fig.tight_layout()
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main(argv=None) -> list[Path]:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", type=Path, nargs="+")
@@ -151,10 +208,17 @@ def main(argv=None) -> list[Path]:
     if pipeline_runs:
         written.append(args.out / "shortcut.png")
         shortcut(pipeline_runs, written[-1])
+    logos = [d for d in docs if "folds" in d]
+    for d in logos:
+        written.append(args.out / f"logo_{d['name'].split('/')[0]}.png")
+        logo(d, written[-1])
+    if len(logos) >= 2:
+        written.append(args.out / "logo_compare.png")
+        logo_compare(logos, written[-1])
     for d in docs:
-        if "folds" in d:
-            written.append(args.out / f"logo_{d['name'].split('/')[0]}.png")
-            logo(d, written[-1])
+        if "matrix" in d:
+            written.append(args.out / f"cross_{d['name'].split('/')[0]}.png")
+            cross_generator(d, written[-1])
     for p in written:
         print(p)
     return written

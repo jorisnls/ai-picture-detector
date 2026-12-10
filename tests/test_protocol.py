@@ -2,7 +2,13 @@ import json
 
 import pytest
 
-from ml.eval.protocol import generators, logo_split, run_logo
+from ml.eval.protocol import (
+    cross_generator,
+    generators,
+    logo_split,
+    run_logo,
+    single_generator_split,
+)
 
 GENS = ["adm", "biggan", "sdv5"]
 
@@ -39,3 +45,28 @@ def test_run_logo_writes_folds_and_summary(tmp_path, logo_records):
     assert summary["mean_held_out"]["accuracy"] == 0.5
     assert summary["mean_held_out"]["fake_recall"] == 0.0
     assert set(summary["folds"]) == set(GENS)
+
+
+@pytest.mark.parametrize("train_on", GENS)
+def test_single_generator_split_trains_on_one_generator(train_on, logo_records):
+    train, val, test = single_generator_split(logo_records, train_on)
+    assert generators(train) == generators(val) == [train_on]
+    assert {r.label for r in train} == {0, 1}
+    assert test == [r for r in logo_records if r.split == "test"]
+
+
+def test_cross_generator_writes_matrix(tmp_path, logo_records):
+    def fit_predict(train, val, test):
+        seen = set(generators(train))
+        return [0.9 if r.label and r.generator in seen else 0.1 for r in test]
+
+    summary = cross_generator(logo_records, fit_predict, tmp_path, "dummy", model="dummy")
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
+        [f"train_{g}.json" for g in GENS] + ["cross_generator_summary.json"]
+    )
+    m = summary["matrix"]
+    assert set(m) == set(GENS) and all(set(row) == set(GENS) for row in m.values())
+    for a in GENS:
+        for b in GENS:
+            assert m[a][b]["accuracy"] == (1.0 if a == b else 0.5)
+    assert json.loads((tmp_path / "train_adm.json").read_text())["train_generators"] == ["adm"]

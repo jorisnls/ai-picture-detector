@@ -1,8 +1,10 @@
-"""Leave-one-generator-out (LOGO): train without generator X, then test on X.
+"""Generalization protocols. Both take the same fit_predict, so every model runs identical folds.
 
-The honest test for a detector: new generators appear all the time, so performance on a
-generator never seen in training matters more than performance on familiar ones.
-See docs/decisions.md D13.
+- Leave-one-generator-out (LOGO): train without generator X, then test on X (D13).
+  The honest test for a detector: new generators appear all the time, so performance on a
+  generator never seen in training matters more than performance on familiar ones.
+- Cross-generator matrix: train on generator A only, test on every generator B (D22).
+  Shows which generators "teach" the model something that transfers to others.
 """
 
 from collections.abc import Callable, Sequence
@@ -72,3 +74,37 @@ def run_logo(records: list[Record], fit_predict: FitPredict, out_dir: Path, name
         "mean_seen": {k: _mean(f["seen"][k] for f in folds.values()) for k in SUMMARY_KEYS},
     }
     return write_metrics(summary, out_dir / "logo_summary.json", f"{name}/logo_summary", **info)
+
+
+def single_generator_split(
+    records: list[Record], train_on: str
+) -> tuple[list[Record], list[Record], list[Record]]:
+    """train/val = only `train_on` (its fakes and its matched reals), test = the full test split."""
+    if train_on not in generators(records):
+        raise ValueError(f"unknown generator {train_on!r}")
+    train = [r for r in records if r.split == "train" and r.generator == train_on]
+    val = [r for r in records if r.split == "val" and r.generator == train_on]
+    test = [r for r in records if r.split == "test"]
+    return train, val, test
+
+
+def cross_generator(
+    records: list[Record], fit_predict: FitPredict, out_dir: Path, name: str, **info
+) -> dict:
+    """One model per training generator -> out_dir/train_<gen>.json, plus
+    out_dir/cross_generator_summary.json with matrix[train_gen][test_gen] = headline scores."""
+    out_dir = Path(out_dir)
+    matrix = {}
+    for g in generators(records):
+        train, val, test = single_generator_split(records, g)
+        metrics = evaluate_records(test, fit_predict(train, val, test))
+        matrix[g] = {
+            tg: {k: s[k] for k in SUMMARY_KEYS} for tg, s in metrics["per_generator"].items()
+        }
+        write_metrics(
+            metrics, out_dir / f"train_{g}.json", f"{name}/train_{g}", train_generators=[g], **info
+        )
+    summary = {"protocol": "cross-generator", "matrix": matrix}
+    return write_metrics(
+        summary, out_dir / "cross_generator_summary.json", f"{name}/cross_generator", **info
+    )
