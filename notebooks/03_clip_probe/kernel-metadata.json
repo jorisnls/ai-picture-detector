@@ -1,0 +1,15 @@
+{
+  "id": "jorisnls/aipd-03-clip-probe",
+  "title": "aipd-03-clip-probe",
+  "code_file": "03_clip_probe.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data"
+  ]
+}
