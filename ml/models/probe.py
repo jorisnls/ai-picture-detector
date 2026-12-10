@@ -35,18 +35,20 @@ def as_linear(probe: Pipeline) -> tuple[np.ndarray, float]:
     return w, b
 
 
+def stack(embeddings: dict[str, np.ndarray], records: list[Record]) -> np.ndarray:
+    """Embedding matrix for `records`, in order (`embeddings` maps record.path -> vector)."""
+    return np.stack([embeddings[r.path] for r in records])
+
+
 def make_fit_predict(embeddings: dict[str, np.ndarray]):
     """Adapter for ml.eval.protocol (run_logo, cross_generator). `embeddings` maps record.path
     to its embedding vector."""
 
-    def stack(records: list[Record]) -> np.ndarray:
-        return np.stack([embeddings[r.path] for r in records])
-
     def fit_predict(train, val, test):
-        probe = fit(stack(train), [r.label for r in train])
+        probe = fit(stack(embeddings, train), [r.label for r in train])
         if val:
-            s = scores([r.label for r in val], predict(probe, stack(val)))
+            s = scores([r.label for r in val], predict(probe, stack(embeddings, val)))
             print(f"  probe on {len(train)} images: val acc {s['accuracy']:.3f}", flush=True)
-        return predict(probe, stack(test))
+        return predict(probe, stack(embeddings, test))
 
     return fit_predict

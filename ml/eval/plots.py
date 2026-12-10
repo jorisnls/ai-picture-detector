@@ -7,6 +7,7 @@ python -m ml.eval.plots results/a.json [results/b.json ...] --out results/plots
 - logo_summary.json files           -> logo_<name>.png (seen vs. held-out per generator)
 - >= 2 logo_summary.json files      -> logo_compare.png (held-out accuracy, one series per model)
 - cross_generator_summary.json      -> cross_<name>.png (train-on-A / test-on-B heatmap)
+- protocol=unseen metrics JSONs     -> unseen.png (fakes caught per generator, reals let through)
 """
 
 import argparse
@@ -190,6 +191,30 @@ def cross_generator(summary: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def unseen(runs: list[dict], path: Path) -> None:
+    """Per source (Synthbuster, OpenFake): fakes caught per generator, then its real photos let
+    through. One series per model."""
+    first = runs[0]
+    groups, keys = [], []
+    for gens in first["pools"].values():
+        fakes = [g for g in gens if g not in first["real_groups"]]
+        reals = [g for g in gens if g in first["real_groups"]]
+        groups += fakes + [f"{g}\n(real)" for g in reals]
+        keys += [(g, "fake_recall") for g in fakes] + [(g, "real_recall") for g in reals]
+    series = [(r["name"].split("/")[0], [r["per_generator"][g][k] for g, k in keys]) for r in runs]
+    fig, ax = _axes(figsize=(max(8, 0.55 * len(groups)), 4.5))
+    _grouped_bars(ax, groups, series)
+    edge = -0.5
+    for gens in list(first["pools"].values())[:-1]:  # divider between sources
+        edge += len(gens)
+        ax.axvline(edge, color=AXIS, linewidth=1)
+    ax.tick_params(axis="x", labelrotation=60, labelsize=8)
+    for label in ax.get_xticklabels():
+        label.set_horizontalalignment("right")
+    ax.set_ylabel("fakes caught / reals let through", color=INK_2, fontsize=9)
+    _finish(fig, ax, "Never-seen generators and real photos (threshold 0.5)", path, True)
+
+
 def main(argv=None) -> list[Path]:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", type=Path, nargs="+")
@@ -198,7 +223,8 @@ def main(argv=None) -> list[Path]:
     args.out.mkdir(parents=True, exist_ok=True)
 
     docs = [json.loads(f.read_text()) for f in args.files]
-    runs = [d for d in docs if "per_generator" in d]
+    unseen_runs = [d for d in docs if d.get("protocol") == "unseen"]
+    runs = [d for d in docs if "per_generator" in d and d not in unseen_runs]
     written = []
     if runs:
         for fn in (per_generator_accuracy, reliability):
@@ -215,6 +241,9 @@ def main(argv=None) -> list[Path]:
     if len(logos) >= 2:
         written.append(args.out / "logo_compare.png")
         logo_compare(logos, written[-1])
+    if unseen_runs:
+        written.append(args.out / "unseen.png")
+        unseen(unseen_runs, written[-1])
     for d in docs:
         if "matrix" in d:
             written.append(args.out / f"cross_{d['name'].split('/')[0]}.png")

@@ -56,3 +56,19 @@ def test_logo_compare_and_cross_generator_plots(tmp_path, logo_records):
     names = {p.name for p in written}
     assert {"logo_compare.png", "cross_model_a.png"} <= names
     assert all(p.stat().st_size > 1000 for p in written)
+
+
+def test_unseen_plot(tmp_path):
+    labels = [0, 0, 1, 1, 1, 1, 0, 1, 1]
+    gens = ["raise", "raise", "dalle3", "dalle3", "sdxl", "sdxl", "docci", "flux", "flux"]
+    pools = ["sb"] * 6 + ["of"] * 3
+    files = []
+    for name in ("model_a", "model_b"):
+        path = tmp_path / f"{name}.json"
+        m = evaluate(labels, [0.2, 0.6, 0.7, 0.4, 0.9, 0.8, 0.3, 0.6, 0.2], gens, pools=pools)
+        groups = {"sb": ["dalle3", "raise", "sdxl"], "of": ["docci", "flux"]}
+        write_metrics(m, path, f"{name}/unseen", protocol="unseen", pools=groups,
+                      real_groups=["docci", "raise"])  # fmt: skip
+        files.append(str(path))
+    written = plots.main([*files, "--out", str(tmp_path / "p")])
+    assert [p.name for p in written] == ["unseen.png"]
