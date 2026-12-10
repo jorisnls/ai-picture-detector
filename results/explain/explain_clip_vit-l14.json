@@ -1,0 +1,67 @@
+{
+  "name": "clip_vit-l14/explain",
+  "created": "2026-12-10T20:14:21+00:00",
+  "git_commit": "95c3e4550381275e1a9b720feb36adf7d932f70f",
+  "git_dirty": false,
+  "protocol": "explain",
+  "model": "clip_vit-l14",
+  "backbone": "vit-l14",
+  "hf_id": "openai/clip-vit-large-patch14",
+  "map_grid": 16,
+  "splice": {
+    "n": 200,
+    "box_px": 96,
+    "random_baseline": 0.1836734693877551,
+    "pointing_game": {
+      "one_pass": 0.165,
+      "occlusion": 0.06,
+      "random_backbone": 0.255
+    },
+    "contrast": {
+      "one_pass": {
+        "n": 200,
+        "mean": -0.4564082841016352,
+        "std": 0.6317255608008658
+      },
+      "occlusion": {
+        "n": 200,
+        "mean": -0.3876897585671395,
+        "std": 0.7203348389961881
+      },
+      "random_backbone": {
+        "n": 200,
+        "mean": 0.06385119285900145,
+        "std": 0.7821331069567163
+      }
+    },
+    "p_fake_host_mean": 0.15031454052956814,
+    "p_fake_spliced_mean": 0.3941544464844737,
+    "called_fake_host": 0.105,
+    "called_fake_spliced": 0.365
+  },
+  "agreement_with_occlusion": {
+    "spliced": {
+      "n": 200,
+      "mean": 0.05583316413425812,
+      "std": 0.1820398266245914
+    },
+    "plain": {
+      "n": 100,
+      "mean": 0.026394658346722687,
+      "std": 0.17326597675134306
+    }
+  },
+  "randomization": {
+    "spliced": {
+      "n": 200,
+      "mean": -0.015141714501668749,
+      "std": 0.19883818326334032
+    },
+    "plain": {
+      "n": 100,
+      "mean": 0.0013469484126035509,
+      "std": 0.15983544371545388
+    }
+  },
+  "map_mean_vs_logit_abs_diff": 4.015768051147461
+}

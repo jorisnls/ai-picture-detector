@@ -155,3 +155,33 @@ Plain-English explanations of each part, written so the owner can defend it in a
 - **Practical note.** Building the set (CPU notebook, ~68 GB OpenFake streamed shard by shard) took about an hour;
   scoring all three models on a T4 about 18 minutes. One RAISE photo in the Kaggle mirror is truncated and was
   skipped (listed in `unseen_summary.json`).
+
+
+## M5 — Heatmaps: does the "suspicious region" mean anything?
+- **What a heatmap is here.** Red = this part of the image pushed the model towards "fake", blue = towards "real".
+  Each map is scaled to its own strongest spot, so compare *where* things are, not how strong across images. Charts:
+  `results/plots/explain/heatmaps_<model>.png`. (Captions like "real: midjourney" mean an ImageNet photo from the real
+  set matched to the Midjourney subset — real photos keep their subset's name, D9.)
+- **Why a "one-pass" map.** The app runs in your browser, so the heatmap must come out of the same single model run as
+  the percentage. For ResNet this is exact: the score literally *is* the average of the 7×7 map (CAM). For CLIP we
+  tried the analogous trick on its small image patches.
+- **How we checked it — three tests where we know the answer.**
+  1. *Splice test:* paste a square from a fake image into a real photo. A good map lights up the square. Guessing
+     blindly hits it 18 % of the time.
+  2. *Occlusion:* the slow, model-independent way — grey out one patch at a time (169 times per image) and see how much
+     the score drops. A one-pass map should roughly agree.
+  3. *Randomization:* scramble the model's learned weights. If the map hardly changes, it was only showing edges and
+     textures, not what the model learned.
+- **Results.** ResNet's map finds the pasted square 79 % of the time (chance 18 %) — it works. But even a scrambled
+  ResNet finds it 50 % of the time, so part of what the map shows is simply "this square doesn't fit its
+  surroundings". CLIP's patch map fails every test (L/14: 17 %, below chance) — CLIP decides from one summary token,
+  and its patches don't speak the same language, so the map is noise dressed up as an explanation.
+- **Surprises.** Greying out a patch makes CLIP think the image is *more* fake — the grey square is itself unnatural,
+  so occlusion can't be used to explain CLIP. And CLIP is better at *noticing* a splice (its score jumps from 20 % to
+  53 %) while ResNet is better at *locating* it (its score barely moves, 10 % → 20 %).
+- **So what.** If the app shows a heatmap, today only ResNet's is honest. The map should be presented as "where the
+  model looks", never as proof: it can light up a region while the verdict stays "real". This feeds into the M6 model
+  choice.
+- **Practical note.** Whole run ~20 min on one T4 (most of it occlusion on CLIP L/14). First attempt failed in the
+  notebook's test step: on GPU the models compute in half precision, so "map average = score" holds only to ~0.004, not
+  the 0.001 the test demanded. Loosened for GPU; the exact check stays in full precision.

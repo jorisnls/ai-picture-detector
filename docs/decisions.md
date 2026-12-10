@@ -225,3 +225,29 @@ Maps are compared at 224×224 after bilinear upsampling, since the grids differ 
 Rejected: real inpainting/local-editing datasets (another data-sourcing round for a sanity check; the splice test
 needs nothing new). Known limit: a pasted square is easier than a real local edit, and the models were trained on whole
 images, so a 96 px region may not be enough to tip p(fake) — reported, not tuned.
+
+**Outcome D28–D29 (notebook 06, ~20 min on one T4; `results/explain/`, `results/plots/explain/`).**
+
+| | ResNet-50 CAM | CLIP B/16 patch map | CLIP L/14 patch map |
+|---|---|---|---|
+| splice pointing game (random 0.18) | **0.79** | 0.39 | 0.17 |
+| same, randomly initialized backbone | 0.50 | 0.22 | 0.26 |
+| contrast inside vs. outside | **+1.02** | +0.32 | −0.46 |
+| agreement with occlusion (ρ, plain images) | 0.24 | −0.05 | 0.03 |
+| randomization (ρ trained vs. random, plain) | 0.38 | 0.01 | 0.00 |
+| \|mean(map) − logit\| | 0.001 (fp16 rounding) | 3.8 | 4.0 |
+| p(fake) real → spliced | 0.10 → 0.20 | 0.20 → 0.53 | 0.15 → 0.39 |
+
+- **ResNet CAM is usable.** Exact, and it finds the pasted fake region 4× as often as chance. Partial Adebayo fail:
+  a random backbone still points at the box half the time (ρ 0.38) — part of the signal is "this square looks different
+  from its surroundings", not learned fake traces. Trained still clearly beats random (0.79 vs. 0.50).
+- **The CLIP patch map is not an explanation.** Its mean is ~4 logits away from the real score, it doesn't agree with
+  occlusion, and L/14 points at the box less often than chance. The probe reads the CLS token; patch tokens don't carry
+  the same meaning.
+- **Occlusion is not a valid reference for CLIP.** Hiding almost any patch with grey makes CLIP *more* sure of "fake"
+  (maps nearly all blue): the grey square itself looks unnatural to it. For ResNet occlusion behaves (0.53).
+- **CLIP notices splices, ResNet locates them.** Splicing raises CLIP's p(fake) far more (B/16 0.20 → 0.53) than
+  ResNet's (0.10 → 0.20), yet only ResNet can say where. ResNet's map can show red regions while the verdict stays
+  "real" — M6's UI must present the map as "where the model looks", not as proof.
+- Input to the M6 model choice (D27): only ResNet currently has a heatmap that passes the checks. If CLIP ships, it
+  needs a different map method first.

@@ -1,0 +1,66 @@
+{
+  "name": "resnet50_controlled/explain",
+  "created": "2026-12-10T19:59:07+00:00",
+  "git_commit": "95c3e4550381275e1a9b720feb36adf7d932f70f",
+  "git_dirty": false,
+  "protocol": "explain",
+  "model": "resnet50",
+  "checkpoint": "resnet50_controlled.pt",
+  "map_grid": 7,
+  "splice": {
+    "n": 200,
+    "box_px": 96,
+    "random_baseline": 0.1836734693877551,
+    "pointing_game": {
+      "one_pass": 0.785,
+      "occlusion": 0.525,
+      "random_backbone": 0.495
+    },
+    "contrast": {
+      "one_pass": {
+        "n": 200,
+        "mean": 1.0235223442828283,
+        "std": 0.6600713385447005
+      },
+      "occlusion": {
+        "n": 200,
+        "mean": 0.29835276749916373,
+        "std": 0.6860307490119898
+      },
+      "random_backbone": {
+        "n": 200,
+        "mean": 0.8692373768426478,
+        "std": 0.5986460630890793
+      }
+    },
+    "p_fake_host_mean": 0.09886757452674656,
+    "p_fake_spliced_mean": 0.19699077386396083,
+    "called_fake_host": 0.07,
+    "called_fake_spliced": 0.17
+  },
+  "agreement_with_occlusion": {
+    "spliced": {
+      "n": 200,
+      "mean": 0.3092751458778072,
+      "std": 0.20972966230401668
+    },
+    "plain": {
+      "n": 100,
+      "mean": 0.23871644054384109,
+      "std": 0.2672402464569966
+    }
+  },
+  "randomization": {
+    "spliced": {
+      "n": 200,
+      "mean": 0.25854593541236875,
+      "std": 0.3243688789382423
+    },
+    "plain": {
+      "n": 100,
+      "mean": 0.3838618245322482,
+      "std": 0.4306595959561302
+    }
+  },
+  "map_mean_vs_logit_abs_diff": 0.0008304323418997228
+}

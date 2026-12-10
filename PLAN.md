@@ -31,8 +31,8 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Unseen-generator test set (newer generators: Flux, SDXL, Midjourney v6+, GPT-image, …) — Synthbuster + RAISE, OpenFake + DOCCI, 18,255 images (D24–D26). Mean AUC 2022–23 generators: ~0.83 all models; 2025–26 generators: ResNet 0.60, CLIP L/14 0.59, B/16 0.51. CLIP flags 72–81 % of unfamiliar real photos as fake → no model generalises yet (see learnings)
 
 ## M5 — Explainability
-- [ ] Patch-wise scoring heatmap (model-agnostic); optionally Grad-CAM / attention rollout
-- [ ] Sanity check: heatmaps on known examples
+- [x] Heatmaps: one-pass maps for the app (ResNet CAM, exact; CLIP patch-token map) + occlusion as model-agnostic reference (D28; `ml/explain/`, notebook `jorisnls/aipd-06-explain`)
+- [x] Sanity checks (D29): splice test, occlusion agreement, model randomization → ResNet CAM finds pasted fake regions 79 % (chance 18 %, random backbone 50 %); CLIP patch maps fail (L/14 17 %) → only ResNet has an honest heatmap today (`results/explain/`, `results/plots/explain/`)
 
 ## M6 — Browser app
 > Reminder: before UI work, install the **impeccable** design skill (pbakaus/impeccable, official repo only), project scope only.
