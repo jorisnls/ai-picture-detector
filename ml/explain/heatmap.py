@@ -52,7 +52,7 @@ def resnet_model(net, name: str = "resnet50_controlled", device=None, batch_size
         transform=resnet.transforms("controlled", train=False),
         cells=lambda x: _run(lambda t: _layer4(net, t).permute(0, 2, 3, 1), x, device, batch_size),
         w=net.fc.weight[0].detach().cpu().numpy().astype(np.float32),
-        b=float(net.fc.bias[0]),
+        b=net.fc.bias[0].item(),
         logits=lambda x: _run(lambda t: net(t)[:, 0], x, device, batch_size),
     )
 
