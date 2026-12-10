@@ -75,3 +75,21 @@ def prepared(genimage_tree, tmp_path):
     prepare(genimage_tree, out, workers=1)
     records = [r for s in SPLITS for r in read_csv(out / f"{s}.csv")]
     return genimage_tree, out, records
+
+
+@pytest.fixture
+def synthbuster_tree(tmp_path):
+    """synthbuster/<gen>/*.png fakes (plus a non-image file) and RAISE *.TIF reals."""
+    fakes, reals = tmp_path / "sb", tmp_path / "raise"
+    for k, gen in enumerate(["dalle3", "firefly"]):
+        d = fakes / "synthbuster" / gen
+        d.mkdir(parents=True)
+        for i in range(3):
+            (d / f"r{i}.png").write_bytes(_image_bytes(300, 300, 10 * k + i, "PNG"))
+        (d / "prompts.txt").write_text("x")
+    (reals / "synthbuster_real_raise").mkdir(parents=True)
+    for i in range(3):
+        (reals / "synthbuster_real_raise" / f"r{i}.TIF").write_bytes(
+            _image_bytes(600, 400, 100 + i, "TIFF")
+        )
+    return fakes, reals

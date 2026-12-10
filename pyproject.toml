@@ -6,7 +6,8 @@ requires-python = ">=3.10"
 dependencies = ["pillow", "numpy", "scikit-learn", "matplotlib"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "kaggle", "six"]  # six: undeclared kaggle dependency
+dev = ["pytest", "ruff", "kaggle", "six", "pyarrow"]  # six: undeclared kaggle dependency
+unseen = ["pyarrow", "huggingface_hub"]  # OpenFake download (ml.data.unseen)
 
 [build-system]
 requires = ["setuptools>=68"]

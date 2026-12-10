@@ -74,19 +74,31 @@ def evaluate(
     probs: Sequence[float],
     generators: Sequence[str],
     threshold: float = THRESHOLD,
+    pools: Sequence[str] | None = None,
 ) -> dict:
-    """Overall + per-generator scores + reliability bins."""
+    """Overall + per-generator scores + reliability bins.
+
+    `pools` (one source id per prediction) is for test sets whose reals are not matched per
+    generator but shared (D25): a fake generator is then scored on its fakes plus all reals of
+    its pool, and each group of reals is scored on its own (real_recall = no false alarm)."""
     labels, probs = _check(labels, probs)
     generators = np.asarray(generators, dtype=str)
     if generators.shape != labels.shape:
         raise ValueError("generators must have one entry per prediction")
+    if pools is not None:
+        pools = np.asarray(pools, dtype=str)
+        if pools.shape != labels.shape:
+            raise ValueError("pools must have one entry per prediction")
+    per_generator = {}
+    for g in sorted(set(generators)):
+        m = generators == g
+        if pools is not None and labels[m].all():  # fake generator: add its pool's reals
+            m = m | ((labels == 0) & np.isin(pools, pools[m]))
+        per_generator[g] = scores(labels[m], probs[m], threshold)
     return {
         "threshold": threshold,
         "overall": scores(labels, probs, threshold),
-        "per_generator": {
-            g: scores(labels[generators == g], probs[generators == g], threshold)
-            for g in sorted(set(generators))
-        },
+        "per_generator": per_generator,
         "reliability": reliability(labels, probs),
     }
 

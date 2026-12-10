@@ -127,3 +127,19 @@ def test_cli_roundtrip(tmp_path):
     )
     d = json.loads((tmp_path / "e.json").read_text())
     assert d["overall"] == evaluate(labels, probs, gens)["overall"]
+
+
+def test_pooled_reals_score_each_fake_generator_against_its_own_pool():
+    from ml.eval.metrics import evaluate
+
+    # pool a: reals r1 + fakes of gen x; pool b: reals r2 + fakes of gen y
+    labels = [0, 0, 1, 1, 0, 0, 1, 1]
+    probs = [0.1, 0.2, 0.9, 0.8, 0.6, 0.7, 0.3, 0.95]
+    gens = ["r1", "r1", "x", "x", "r2", "r2", "y", "y"]
+    pools = ["a"] * 4 + ["b"] * 4
+    m = evaluate(labels, probs, gens, pools=pools)["per_generator"]
+    assert m["x"]["n"] == 4 and m["x"]["roc_auc"] == 1.0  # x's fakes vs. pool a's reals only
+    assert m["y"]["n"] == 4 and m["y"]["fake_recall"] == 0.5 and m["y"]["real_recall"] == 0.0
+    assert m["r1"]["n"] == 2 and m["r1"]["real_recall"] == 1.0 and m["r1"]["roc_auc"] is None
+    # without pools: behaviour unchanged (one-class groups)
+    assert evaluate(labels, probs, gens)["per_generator"]["x"]["roc_auc"] is None
