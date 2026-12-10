@@ -195,3 +195,33 @@ models (the pipeline, export and app don't depend on which weights go in); a new
 varied data and swaps the weights in. The app must state honestly that it is unreliable on the newest generators.
 Which model ships in M6 (ResNet: fewer false alarms on real photos; CLIP L/14: better within known generators but
 flags most unfamiliar real photos) is decided in M6.
+
+## D28 — Heatmaps: one forward pass in the app, occlusion only as the reference (`ml/explain/`)
+The app runs in the browser (D2), so its heatmap must come out of the same single forward pass as the probability.
+Both candidates end in "spatial features → one linear layer", so the map is that layer applied to every cell:
+- **ResNet-50: CAM** — the model's own `fc` on each of the 7×7 `layer4` cells. ResNet averages the cells before `fc`,
+  so the mean of the map *is* the logit: an exact decomposition (for this architecture it equals Grad-CAM).
+- **CLIP + probe: patch-token map** — each patch token through CLIP's final norm and projection, then the folded probe
+  (`probe.as_linear`) → 14×14 (B/16) or 16×16 (L/14). An approximation: the probe was trained on the CLS token.
+- **Occlusion** (model-agnostic): hide a 32 px patch (stride 16, 169 copies per image), map = drop in the *logit*
+  (probabilities saturate near 0/1 and hide changes). Kaggle only — minutes per image for L/14 in a browser.
+Rejected: attention rollout (doesn't use the probe, so it shows "looked at", not "looks fake"); Grad-CAM for ResNet
+(identical to CAM here); occlusion in the app (too slow).
+For M6: the ONNX export has to output the cell map next to p(fake).
+
+## D29 — Heatmap sanity protocol: splice test, occlusion agreement, model randomization (`ml/explain/run.py`)
+A heatmap can look convincing and mean nothing, so it is tested on cases where the answer is known. GenImage test
+split, seed 0, the same images for every model:
+- **Splice test:** 200 real photos, each with a 96×96 region copied from a random test fake, then the canonical
+  preprocessing (D8) again — the whole image gets the same extra JPEG pass, so the pasted region carries no
+  compression seam. Metrics: *pointing game* (hottest pixel inside the region; random guess = 18 %, the region's
+  share of the 224 crop) and *contrast* ((mean inside − mean outside) / std, unit-free so logit and occlusion maps
+  compare). Also p(fake) before vs. after splicing.
+- **Agreement:** mean Spearman rank correlation between each one-pass map and the occlusion map (spliced + 100 plain
+  test images). Says how much the CLIP patch-token approximation can be trusted.
+- **Model randomization** (Adebayo et al. 2018, "Sanity Checks for Saliency Maps"): same head, randomly initialized
+  backbone. If the map barely changes (ρ near 1), it shows image structure (edges, texture), not what was learned.
+Maps are compared at 224×224 after bilinear upsampling, since the grids differ (7, 13, 14, 16).
+Rejected: real inpainting/local-editing datasets (another data-sourcing round for a sanity check; the splice test
+needs nothing new). Known limit: a pasted square is easier than a real local edit, and the models were trained on whole
+images, so a 96 px region may not be enough to tip p(fake) — reported, not tuned.

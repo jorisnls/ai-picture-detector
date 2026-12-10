@@ -1,0 +1,17 @@
+{
+  "id": "jorisnls/aipd-06-explain",
+  "title": "aipd-06-explain",
+  "code_file": "06_explain.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-02-resnet-baseline",
+    "jorisnls/aipd-03-clip-probe"
+  ]
+}

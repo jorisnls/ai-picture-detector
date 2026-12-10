@@ -36,7 +36,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 
 ## M6 — Browser app
 > Reminder: before UI work, install the **impeccable** design skill (pbakaus/impeccable, official repo only), project scope only.
-- [ ] Export to ONNX (+ quantize), verify parity with PyTorch outputs
+- [ ] Export to ONNX (+ quantize), verify parity with PyTorch outputs; export outputs the heatmap cells next to p(fake) (D28)
 - [ ] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer
 - [ ] Deploy to GitHub Pages
 
