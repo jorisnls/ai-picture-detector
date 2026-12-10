@@ -117,3 +117,40 @@ Cost: 7 more trainings, ~45 GPU minutes on Kaggle.
 `kaggle kernels push --accelerator NvidiaTeslaT4`. Kaggle has retired the P100 (and recent PyTorch builds no longer
 support it), so the GPU type is named rather than left to the default. Only one of the two T4s is used: a single
 ResNet-50 at batch 64 fits easily, and multi-GPU code would add complexity for a ~70-minute run.
+
+## D19 — Two CLIP backbones: ViT-B/16 and ViT-L/14; the app model is picked from the numbers
+Both run through every M4 experiment. L/14 is the backbone from Ojha et al. (D3) and likely generalizes best, but it
+is a ~300 MB download in the browser after int8 quantization; B/16 is ~90 MB. Extracting embeddings costs ~10–20 T4
+minutes per backbone, and the probe on top takes seconds, so measuring both is cheaper than arguing about it.
+Rejected: picking one up front (the M6 size/accuracy trade-off would rest on a guess).
+**Outcome (M4 phase A):** L/14 beats B/16 everywhere — unseen generators 0.852 vs. 0.813 accuracy, test set 0.901 vs.
+0.866. B/16 is barely better than ResNet on unseen generators (0.813 vs. 0.796), so the generalization argument for CLIP
+rests on L/14. Leaning L/14 for the app; final call in M6 once the int8 size and browser speed are measured.
+
+## D20 — Embeddings: HF `transformers` CLIP, center crop 224 without resize (`ml/models/clip.py`)
+`CLIPVisionModelWithProjection` from the official OpenAI checkpoints; the embedding is CLIP's projected `image_embeds`
+(512-d for B/16, 768-d for L/14). Input: the controlled 256×256 JPEG (D8), center-cropped to 224, CLIP normalization.
+The stock CLIP processor would *resize* 256 → 224 first; resampling blurs the faint pixel-level traces a detector relies
+on, so we crop instead (as Ojha et al. do). Embeddings are extracted once per backbone and cached as `.npz` in the
+Kaggle output (never committed). `transformers`, like torch, is not declared in `pyproject.toml` (D6).
+Rejected: `open_clip` (an extra install; HF also has a ready ONNX export path for M6).
+
+## D21 — Probe: standardize + logistic regression, fixed C = 1 (`ml/models/probe.py`)
+scikit-learn `StandardScaler` + `LogisticRegression(C=1.0)`; p(fake) = `predict_proba`. Fixed hyperparameters, val only
+logged — the same "no knob fitted to reported data" rule as D15. Standardizing puts every embedding dimension on the
+same scale, so the default regularization strength is sensible without tuning. For the app, scaler and regression fold
+into one linear layer (`as_linear`: w' = w/σ, b' = b − Σ w'·μ), tested to give identical probabilities.
+Rejected: an MLP head (more capacity to memorize generator quirks, which is exactly what hurts unseen generators).
+
+## D22 — Cross-generator matrix: train on one generator, test on all (`ml/eval/protocol.py`)
+For each generator A: train/val = A's fakes and A's matched reals only; test = the full test split. One metrics JSON
+per row plus a summary matrix (accuracy, AUC, fake recall per test generator). Same `fit_predict` interface as LOGO, so
+any model can run it. Complements LOGO: LOGO asks "does 6 generators' worth of training cover the 7th?", the matrix
+asks "which single generator teaches something that transfers, and to which others?". Run for CLIP only: the probe
+makes 7 extra fits nearly free, while for ResNet it would be 7 more trainings for a question LOGO already answers.
+
+## D23 — M4 split in two phases
+Phase A (probe, LOGO, matrix) needs only GenImage and the cached embeddings. Phase B (test set of newer generators) first
+needs a data-sourcing decision: the documented academic option on Kaggle (Synthbuster: DALL-E 2/3, Firefly, Midjourney
+v5, SDXL; RAISE photos as reals) lacks Flux/GPT-image, and the Kaggle sets that have them are scraped with unclear
+provenance. Phase B gets its own decision once candidate sources are checked.

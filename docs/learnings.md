@@ -81,3 +81,42 @@ Plain-English explanations of each part, written so the owner can defend it in a
   familiar generators. The naive model on JPEG fakes is badly calibrated (ECE 0.215).
 - **Practical note.** The Kaggle job waited in the GPU queue for about an hour before starting; the actual work took
   ~70 minutes on one T4.
+
+## M4 — CLIP + linear probe (phase A)
+- **Embedding.** CLIP is a network OpenAI trained on 400 M image–caption pairs to match pictures with their
+  descriptions. We use only its image half and never change it (*frozen*). For each image it outputs a list of numbers
+  (512 for the smaller ViT-B/16, 768 for the larger ViT-L/14) — the *embedding*, a compact summary of what the image
+  contains and how it looks. We compute it once per image on Kaggle and save it.
+- **Linear probe.** On top sits the simplest possible classifier: a weighted sum of the embedding numbers, squashed
+  into a probability (*logistic regression*). Training it takes seconds, so every experiment below is nearly free once
+  the embeddings exist. A simple head can't memorize tiny quirks of one generator — the hope is that it relies on
+  broad traces that carry over to generators it hasn't seen.
+- **Why crop, not resize?** Our images are 256×256, CLIP wants 224×224. Shrinking would blur the faint pixel patterns
+  generators leave behind, so we cut out the middle 224×224 instead.
+- **Result — the trade-off, in numbers** (leave-one-generator-out, mean over 7 folds):
+
+  | model | seen generators | unseen generator | gap | unseen AUC |
+  |---|---|---|---|---|
+  | ResNet-50 (fine-tuned) | **0.929** | 0.796 | 0.133 | 0.889 |
+  | CLIP ViT-B/16 + probe | 0.868 | 0.813 | 0.055 | 0.896 |
+  | CLIP ViT-L/14 + probe | 0.902 | **0.852** | **0.050** | **0.934** |
+
+- **What it means.** The fine-tuned ResNet is the best at generators it has seen, and loses most when a new one
+  shows up. CLIP L/14 is a bit worse on familiar generators but holds up much better on new ones — the gap shrinks
+  from 13 to 5 points. Biggest wins exactly where ResNet failed: VQDM 0.58 → 0.86, ADM 0.67 → 0.81. Not a clean
+  sweep: on Wukong ResNet is still better (0.87 vs. 0.84), and Midjourney stays hard for everyone (~0.77).
+  Since new generators keep appearing, the unseen number is the one that matters for a real detector.
+- **Bigger CLIP helps.** The small B/16 is barely better than ResNet on unseen generators (0.81 vs. 0.80). The
+  advantage from the paper (D3) shows up with L/14, which is also 3× bigger to ship to the browser — M6 has to
+  weigh that.
+- **Cross-generator matrix** (train on one generator only, test on each): the 7 generators form two families.
+  ADM, BigGAN, GLIDE and VQDM (older, pixel-space models) teach each other well, e.g. trained on VQDM → 0.93 on BigGAN.
+  Midjourney, Stable Diffusion and Wukong (modern *latent diffusion* models, which generate in a compressed space
+  and then decode to pixels) also transfer among themselves (SD → Wukong 0.87). Across the families: near chance
+  (~0.5–0.6). Lesson: a detector is only as general as the variety of generators it was trained on — and the newer
+  generators of phase B are all latent-diffusion-like, so that family matters most.
+- **Calibration** stays good (ECE 0.015 for L/14): the percentage the app will show is trustworthy on familiar
+  generators.
+- **Practical note.** The whole run (tests + two backbones + all experiments) took ~21 minutes on one T4; extracting
+  the L/14 embeddings was most of it.
+

@@ -26,9 +26,9 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Leave-one-generator-out for ResNet (comparison point for M4) → seen 0.929 vs. unseen 0.796 accuracy; VQDM 0.58, ADM 0.67 (`results/logo_resnet50/`)
 
 ## M4 — Main model
-- [ ] CLIP ViT image embeddings (extracted once on Kaggle) + linear probe
-- [ ] Cross-generator matrix (train on A, test on B)
-- [ ] Unseen-generator test set (newer generators: Flux, SDXL, Midjourney v6+, GPT-image, …)
+- [x] CLIP ViT image embeddings (extracted once on Kaggle) + linear probe → B/16 and L/14 (D19). Unseen generators: L/14 0.852 vs. ResNet 0.796 accuracy (AUC 0.934 vs. 0.889); seen: L/14 0.902 vs. ResNet 0.929. VQDM 0.58 → 0.86 (`results/clip/`, `results/logo_clip_*`, `results/plots/clip/logo_compare.png`; notebook `jorisnls/aipd-03-clip-probe`)
+- [x] Cross-generator matrix (train on A, test on B) → two families that barely transfer to each other: ADM/BigGAN/GLIDE/VQDM vs. Midjourney/SD/Wukong (`results/cross_clip_*`, `results/plots/clip/cross_clip_vit-l14.png`)
+- [ ] Unseen-generator test set (newer generators: Flux, SDXL, Midjourney v6+, GPT-image, …) — phase B, needs a data-source decision first (D23)
 
 ## M5 — Explainability
 - [ ] Patch-wise scoring heatmap (model-agnostic); optionally Grad-CAM / attention rollout
