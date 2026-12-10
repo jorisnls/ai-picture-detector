@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parity check</title>
+    <style>
+      body { margin: 32px; font: 15px/1.5 ui-sans-serif, system-ui, sans-serif; color: #141414; background: #fff; }
+      table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 16px; }
+      td, th { padding: 4px 14px 4px 0; border-bottom: 1px solid #eee; text-align: right; }
+      td:first-child, th:first-child { text-align: left; }
+      #summary { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Browser vs. Python parity (D32)</h1>
+    <p>Dev only (<code>npm run dev</code>). Scores every image in <code>web/fixtures/</code> through the browser
+      pipeline and compares with <code>expected.json</code> from the export notebook (Python preprocessing + same ONNX model).</p>
+    <p id="summary">Running…</p>
+    <table><thead><tr><th>file</th><th>expected p</th><th>browser p</th><th>|Δp|</th><th>|Δlogit|</th><th>max |Δcam|</th><th>same side of 0.5</th></tr></thead><tbody id="rows"></tbody></table>
+    <script type="module" src="/src/parity.ts"></script>
+  </body>
+</html>

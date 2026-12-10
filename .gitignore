@@ -17,6 +17,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# web: parity fixtures are GenImage test images (not ours to redistribute)
+web/fixtures/
+# impeccable working files (keep config, surfaces, design.json)
+.impeccable/mocks/
+.impeccable/review/
+
 # node
 node_modules/
 dist/

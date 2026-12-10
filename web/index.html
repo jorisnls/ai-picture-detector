@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Image Detector</title>
+    <meta name="description" content="Drop an image to get the probability that it is AI-generated and a map of where the model looked. Runs entirely in your browser; measured limits included." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' fill='%232A78D6'/%3E%3Crect x='9' y='1' width='6' height='14' fill='%23E34948'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="name" href="#">AI Image Detector</a>
+      <p class="status" id="status" role="status">Loading the model…</p>
+      <nav aria-label="Sections">
+        <a href="#method">Method</a>
+        <a href="#limits">Limits</a>
+        <a href="https://github.com/jorisnls/ai-picture-detector">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="figure" aria-labelledby="fig-title">
+        <h1 id="fig-title" class="visually-hidden">Analyse an image</h1>
+        <div class="panels">
+          <div class="panel">
+            <span class="letter" aria-hidden="true">a</span>
+            <label class="drop" id="drop" for="file">
+              <canvas id="crop" width="224" height="224" hidden aria-label="The 224 by 224 crop the model saw"></canvas>
+              <span class="drop-hint" id="drop-hint">
+                <span class="drop-title">Drop an image here</span>
+                <span>or <u>choose a file</u>, or paste with ⌘V / Ctrl V</span>
+                <span class="drop-note">JPEG, PNG, WebP or AVIF. It stays on this device.</span>
+              </span>
+            </label>
+            <input type="file" id="file" accept="image/*" class="visually-hidden" />
+          </div>
+          <div class="panel">
+            <span class="letter" aria-hidden="true">b</span>
+            <div class="frame" id="map-frame">
+              <canvas id="map" width="224" height="224" hidden aria-label="Activation map over the crop"></canvas>
+              <span class="empty" id="map-empty">The map appears here.</span>
+            </div>
+            <p class="legend" aria-hidden="true">
+              <span><i class="key fake"></i>pushed towards AI-generated</span>
+              <span><i class="key real"></i>towards real</span>
+            </p>
+          </div>
+          <div class="panel panel-c">
+            <span class="letter" aria-hidden="true">c</span>
+            <div class="readout" aria-live="polite">
+              <span class="pct" id="pct">–</span>
+              <span class="verdict" id="verdict">No image yet</span>
+            </div>
+            <div class="chart-wrap" id="chart"><div class="tooltip" id="tooltip" hidden></div></div>
+            <p class="legend" aria-hidden="true">
+              <span><i class="key real"></i>real test photos</span>
+              <span><i class="key fake"></i>AI-generated test images</span>
+            </p>
+          </div>
+        </div>
+
+        <p class="caption" id="caption"></p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" id="again" class="btn primary" disabled>Choose an image</button>
+          <a class="btn" href="#method">Read the method</a>
+          <details class="table-view">
+            <summary>Panel c as a table</summary>
+            <div id="table"></div>
+          </details>
+        </div>
+      </section>
+
+      <section id="limits" class="section" aria-labelledby="limits-title">
+        <h2 id="limits-title">How far to trust it</h2>
+        <p class="lede">Every number below comes from the project's evaluation runs, with the file it was read from. The short version: good on the generators it was trained on, close to guessing on the newest ones, and it flags a fair share of real photos.</p>
+        <div class="limits" id="limits-body"></div>
+      </section>
+
+      <section id="method" class="section" aria-labelledby="method-title">
+        <h2 id="method-title">Method</h2>
+        <ol class="steps">
+          <li><b>Your image is prepared exactly like the training images.</b> Short side scaled to 256 px, centre crop, re-saved as JPEG at quality 95, then the centre 224 × 224 px (panel a). Real and AI images got this identical treatment in training, so the model can't tell them apart by file format or size.</li>
+          <li><b>A ResNet-50 scores it.</b> Fine-tuned on <span data-ev="data.train"></span> images from GenImage: real ImageNet photos and fakes from 7 generators (ADM, BigGAN, GLIDE, Midjourney, Stable Diffusion 1.5, VQDM, Wukong). The output is p(AI-generated); 50 % is the line between the two verdicts.</li>
+          <li><b>The map comes from the same pass.</b> The model's last layer applied to each of its 7 × 7 image regions (class activation map). The regions' average is exactly the score, so the map is a true breakdown of it. In a test where a fake patch was pasted into a real photo, the map's hottest spot landed on the patch <span data-ev="heatmap.pointing_game"></span> of the time (chance: <span data-ev="heatmap.random_baseline"></span>).</li>
+          <li><b>Nothing leaves your browser.</b> The model (<span data-ev="export.size_mb"></span>) runs locally with ONNX Runtime Web. No upload, no analytics, no cookies.</li>
+        </ol>
+        <p>Decisions, data and every experiment: <a href="https://github.com/jorisnls/ai-picture-detector">github.com/jorisnls/ai-picture-detector</a> (see <code>docs/decisions.md</code>).</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>A portfolio project on detecting AI-generated images and measuring where detection fails. Results can be wrong; don't use them to accuse anyone.</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
