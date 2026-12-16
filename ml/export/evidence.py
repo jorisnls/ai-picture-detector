@@ -42,9 +42,7 @@ def _r(x, nd=3):
 
 
 def collect(results: Path) -> dict:
-    test, unseen, explain, data = (
-        _load(results, k) for k in ("test", "unseen", "explain", "data")
-    )
+    test, unseen, explain, data = (_load(results, k) for k in ("test", "unseen", "explain", "data"))
     export = _load(results, "export")
     shipped = export["shipped"] if export else None
     # the histogram comes from the model the page actually runs, when it has been exported

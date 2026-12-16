@@ -273,6 +273,18 @@ Ship int8 if it passes, else fp32. Not fp16: ONNX Runtime's CPU/WASM backend lac
 fp16 model could fail or run slower in the browser (changed from the first plan, which named fp16 as the fallback).
 Runs in a CPU-only Kaggle notebook (07): no torch locally (D6), and no GPU needed.
 
+**Amendment after run 1 (2026-12-16, owner-approved, changed after seeing results).** Run 1 shipped nothing:
+- fp32 matched PyTorch exactly on every metric (AUC 0.9802, accuracy 0.9291, max |Δlogit| 5.7e-5) but failed the cam
+  limit with max |Δcam| = 0.0012. The criterion was wrong, not the model: cam cells are per-cell logits with a much
+  wider range than the averaged logit, so ordinary float32 rounding exceeds a fixed 1e-3. New cam criterion: max |Δcam|
+  per image ≤ 1e-3 × that image's max |cam|. This matches how the app draws the map (each map is scaled by its own
+  max |cam| and rendered in 8-bit colour, so a 1e-3 relative error moves a pixel by less than one colour level). The logit limit is unchanged.
+- int8 (MinMax calibration, everything quantized) genuinely failed: AUC 0.7964 (−0.184), accuracy 0.7244 (−0.205),
+  most fakes called real. One more attempt, same 0.005 bar: percentile calibration (99.999th, so rare extreme
+  activations don't stretch the int8 range), 512 calibration images (train only), and the first conv (sees the
+  pixel-level traces the detector relies on) and the CAM head (last conv + ReduceMean) kept in fp32. If it fails
+  again, ship fp32 (89.6 MB, under GitHub's 100 MB file limit). No further quantization rounds.
+
 ## D32 — Browser preprocessing copies D8; the gap is measured, not assumed (`web/src/preprocess.ts`)
 Same steps as training: short side → 256 (Python's rounding, halves to even), centre crop 256, JPEG q95 round-trip,
 centre crop 224, ImageNet normalization. The canvas resampler and the browser's JPEG encoder are not PIL's, so
