@@ -212,6 +212,7 @@ async function analyse(file: File) {
     chart.mark(result.pFake);
     resultCaption(result.pFake, result.cam);
     again.textContent = "Try another image";
+    revealReadout();
     console.info(`[detector] p(fake)=${result.pFake.toFixed(4)} logit=${result.logit.toFixed(4)} ${result.ms.toFixed(0)} ms`);
   } catch (err) {
     if (id !== current) return;
@@ -222,6 +223,15 @@ async function analyse(file: File) {
   } finally {
     if (id === current) busy(false);
   }
+}
+
+/** On a phone the panels stack and the score sits two screens below the drop target: bring it
+ *  into view. On a desktop it is already visible, so nothing moves. */
+function revealReadout() {
+  const r = pctEl.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  pctEl.closest(".panel")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
 }
 
 // ---------- input: picker, drag and drop anywhere, paste ----------

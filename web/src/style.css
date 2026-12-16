@@ -511,6 +511,11 @@ th {
   .pct {
     font-size: 52px;
   }
+  /* stacked, an empty map frame would fill a whole screen before anything is dropped */
+  .frame:not(.has-image) {
+    aspect-ratio: auto;
+    min-height: 96px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
