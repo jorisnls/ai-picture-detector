@@ -36,9 +36,9 @@ Goal: a detector that is honest about what it can do — measured per generator,
 
 ## M6 — Browser app
 > Reminder: before UI work, install the **impeccable** design skill (pbakaus/impeccable, official repo only), project scope only.
-- [ ] Export to ONNX (+ quantize), verify parity with PyTorch outputs; export outputs the heatmap cells next to p(fake) (D28)
-- [ ] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer
-- [ ] Deploy to GitHub Pages
+- [x] Export to ONNX (+ quantize), verify parity with PyTorch outputs; export outputs the heatmap cells next to p(fake) (D28) → fp32 ships (94 MB): identical to PyTorch on 7,000 test images (AUC 0.9802, acc 0.929, max |Δlogit| 6e-5); int8 (23 MB) failed D31 twice (best: AUC −0.006, acc −0.034) (D31; `ml/export/onnx.py`, notebook `jorisnls/aipd-07-export`, `results/export/`)
+- [x] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer → journal-figure page (panels a/b/c + caption, limits with source files); browser parity on 20 fixtures: mean |Δp| < 0.0001, 0 verdict flips, ~0.55 s/image (Chrome 159), after porting PIL's bicubic resize (D32; `web/`, `DESIGN.md`)
+- [x] Deploy to GitHub Pages → https://jorisnls.github.io/ai-picture-detector/ (no third-party requests; first visit downloads the 94 MB model once, ~17 s on a cold load; D33)
 
 ## M7 — Robustness & attacks (security part)
 - [ ] Accuracy vs. JPEG quality, resize, screenshot/re-encode

@@ -185,3 +185,35 @@ Plain-English explanations of each part, written so the owner can defend it in a
 - **Practical note.** Whole run ~20 min on one T4 (most of it occlusion on CLIP L/14). First attempt failed in the
   notebook's test step: on GPU the models compute in half precision, so "map average = score" holds only to ~0.004, not
   the 0.001 the test demanded. Loosened for GPU; the exact check stays in full precision.
+
+## M6 — The browser app: shipping the model to the visitor
+- **What ONNX is.** PyTorch models only run inside Python. ONNX is a neutral file format for the same network
+  (layers + weights), and ONNX Runtime Web runs it inside the browser (via WebAssembly). So the visitor's computer
+  does the work: no server, no upload, the image never leaves the device.
+- **What int8 quantization is, and why it didn't ship.** Normally every weight and intermediate value is a 32-bit
+  float. int8 squeezes them into 256 steps, which makes the file 4× smaller (23 MB instead of 94 MB). For photo
+  classification that usually costs almost nothing. Here it cost 3.4 points of accuracy even after a careful second
+  attempt. That makes sense: this detector works on tiny pixel-level traces, exactly the detail that rounding to
+  256 steps blurs. We fixed the bar beforehand (lose at most 0.5 points), so the full 94 MB model ships.
+- **Parity, checked twice.** (1) On Kaggle: PyTorch vs. the ONNX file on all 7,000 test images. Identical answers,
+  differences around 0.00006 in the raw score. (2) Locally: Python's preprocessing vs. the browser's, on 20 sample
+  images. That's where it broke.
+- **Why the browser was off, and the fix.** Every image is first resized to 256 px. The browser's built-in resize
+  smooths pixels slightly differently than Python's (PIL). Invisible to a person, but this model is a detector of
+  exactly such traces: real photos moved about 2.5 points on the raw-score scale towards "fake", and one verdict flipped.
+  The fix was to copy PIL's resize formula exactly into the web app (tested byte-for-byte against PIL). After
+  that, browser and Python agree to the 4th decimal place.
+- **A criterion we had to correct, openly.** The first export run failed because the heatmap check used a fixed limit
+  (0.001) although heatmap values are much larger than the score, so ordinary rounding exceeded it. We changed it to a
+  relative limit with the owner's OK and wrote down that it happened after seeing the results. Changing a rule after
+  the fact is only honest if it's visible and has a reason that isn't "so it passes".
+- **Why everything runs on the device.** Privacy (people may test personal photos), zero hosting cost (GitHub Pages
+  serves static files only), and no server that could be attacked or go down. The price: a 94 MB download on the first
+  visit.
+- **So what.** The app now shows the model's answer, its map and its limits, with every number traced to a results
+  file. Resampling sensitivity is itself a finding: a detector this sensitive to how an image was resized will also
+  react to recompression and resizing done by social media. That is the M7 robustness question.
+- **Practical note.** Three Kaggle runs: criterion failure, out of memory (the percentile calibration keeps all
+  activations in memory, fixed by calibrating 32 images at a time), success. The Chrome extension wasn't connected, so
+  the browser checks ran in headless Chrome driven by a small script.
+

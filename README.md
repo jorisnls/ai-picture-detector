@@ -1,6 +1,11 @@
 # AI Image Detector
 
-Work in progress. See [PLAN.md](PLAN.md).
+Drop an image and get the probability that it is AI-generated, a map of where the model looked, and how far to trust
+the answer. Runs entirely in your browser; nothing is uploaded.
+
+**Live:** https://jorisnls.github.io/ai-picture-detector/
+
+Work in progress. See [PLAN.md](PLAN.md); decisions in [docs/decisions.md](docs/decisions.md).
 
 ## Dev setup
 

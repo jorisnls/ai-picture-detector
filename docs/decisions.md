@@ -310,10 +310,24 @@ so a phone photo isn't analysed sideways). The bar was not changed.
 
 ## D33 — Hosting: GitHub Pages via Actions, model committed, no third-party requests
 `.github/workflows/pages.yml` tests and builds `web/` on every push to main that touches it and deploys `web/dist`.
-The shipped model is committed to `web/public/models/detector.onnx` (int8 ≈ 25 MB, well under GitHub's 100 MB file
-limit). ONNX Runtime's WASM file is bundled by Vite, not loaded from a CDN, so the page talks to no one but GitHub
-Pages. Single-threaded WASM: Pages can't send the COOP/COEP headers that WASM threads need, and one ResNet-50 pass
-takes about a second anyway. Dependencies are pinned to exact versions at least two weeks old.
+The shipped model is committed to `web/public/models/detector.onnx` (planned: int8 ≈ 25 MB; shipped: fp32, 94 MB /
+89.6 MiB, see outcome below; under GitHub's 100 MB file limit, above its 50 MB warning). ONNX Runtime's WASM file is bundled by Vite, not loaded from a CDN, so the page talks to no one but GitHub
+Pages. Single-threaded WASM: Pages can't send the COOP/COEP headers that WASM threads need, and one image takes about
+half a second anyway (measured: 0.54–0.6 s in Chrome 159 on an Intel MacBook, preprocessing included). Dependencies are pinned to exact versions at least two weeks old.
 Rejected: a release asset fetched in CI (more moving parts for one file), WebGPU (unnecessary for one image).
 Design: built with the impeccable skill (project scope, telemetry off). Product facts in `PRODUCT.md`; chosen look
 "journal figure" (panels a/b/c + caption) recorded in `.impeccable/surfaces/web-index-html.md`.
+
+### Outcome D30–D33 (2026-12-16)
+- **Export (D31)**, 7,000 GenImage test images, Kaggle CPU, three runs. Run 1: nothing shipped (fp32 failed only the
+  absolute cam tolerance, int8 broken: AUC 0.796). Criterion amended with the owner (see D31). Run 2: OOM-killed in
+  percentile calibration. Run 3: **fp32 shipped**: AUC 0.9802 and accuracy 0.9291, identical to PyTorch; max |Δlogit|
+  5.7e-5, max cam error 4.2e-5 of each image's max |cam|. int8 (percentile, 512 calibration images, stem + head in
+  fp32): AUC 0.9738 (−0.006), accuracy 0.895 (−0.034), fails the 0.005 bar. As decided beforehand, no further rounds.
+  `results/export/export_resnet50.json`.
+- **Browser parity (D32)**, 20 fixtures, Chrome 159 (headless, Intel Mac): first run failed (mean |Δp| 0.135, one
+  flip), cause the canvas resize; after porting PIL's bicubic resize: mean |Δp| < 0.0001, max |Δp| < 0.0001,
+  0 verdict flips, 0.54 s per image. Not measured in Firefox or Safari (their JPEG encoders may differ).
+- **Deploy (D33)**: https://jorisnls.github.io/ai-picture-detector/. The live page requests only its own files (page, JS,
+  CSS, ONNX Runtime WASM, model). First visit: model ready after ~17 s on a cold load (94 MB download), then ~0.6 s per
+  image. Console clean.
