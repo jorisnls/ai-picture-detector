@@ -244,6 +244,7 @@ canvas {
 }
 .pct[data-idle] {
   color: var(--rule-strong);
+  min-width: 0; /* the reserved width is for numbers; idle, the dash sits next to its label */
 }
 .verdict {
   font-size: 20px;

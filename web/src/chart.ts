@@ -7,8 +7,8 @@ import type { Histogram } from "./caption";
 
 const NS = "http://www.w3.org/2000/svg";
 const W = 400;
-const H = 260;
-const M = { top: 28, right: 8, bottom: 40, left: 44 };
+const H = 276;
+const M = { top: 44, right: 8, bottom: 40, left: 44 }; // top: axis title row + marker label row
 const PW = W - M.left - M.right;
 const PH = H - M.top - M.bottom;
 const TICKS = [1, 10, 100, 1000];
@@ -53,7 +53,7 @@ export function histogramChart(h: Histogram, tooltip: HTMLElement): Chart {
     const label = el("text", { x: M.left - 8, y: y(t) + 4, class: "tick", "text-anchor": "end" }, svg);
     label.textContent = t.toLocaleString("en");
   }
-  const yTitle = el("text", { x: M.left - 36, y: M.top - 12, class: "tick" }, svg);
+  const yTitle = el("text", { x: M.left - 36, y: 12, class: "tick" }, svg); // own row: the marker label sits below it
   yTitle.textContent = "images (log scale)";
 
   const bins = h.edges.length - 1;
