@@ -49,6 +49,14 @@ def test_onnx_matches_torch_and_quantize_keeps_shapes(tmp_path):
     assert len(kept) == 3 and "ReduceMean" in kept[-1]
 
 
+def test_calibration_chunks_divide_the_image_count():
+    assert [ex._chunk(n) for n in (512, 4, 3, 100, 31)] == [32, 4, 3, 25, 31]
+    reader = ex._Calibration(np.zeros((6, 3, 2, 2), np.float32))
+    reader.set_range(2, 4)
+    assert len(reader) == 6 and reader.get_next() is not None
+    assert reader.get_next() is not None and reader.get_next() is None
+
+
 def test_passes_judges_fp32_cam_relative_to_its_scale():
     ok = {"max_abs_logit": 6e-5, "max_abs_cam": 1.2e-3, "max_rel_cam": 5e-5}
     assert ex.passes("fp32", ok)

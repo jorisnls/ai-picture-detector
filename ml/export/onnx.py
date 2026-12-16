@@ -92,13 +92,32 @@ def export(net: nn.Module, path: Path) -> Path:
     return path
 
 
+CALIB_CHUNK = 32  # images per calibration pass: histogram calibration keeps every activation of
+# a pass in memory (512 images at once were OOM-killed on Kaggle in run 2)
+
+
 class _Calibration(CalibrationDataReader):
+    """One image per get_next(); set_range() lets ORT calibrate in chunks (CalibStridedMinMax,
+    which despite its name works for the histogram methods too: they merge per chunk)."""
+
     def __init__(self, x: np.ndarray):
-        self.it = iter(x[i : i + 1] for i in range(len(x)))
+        self.x = x
+        self.set_range(0, len(x))
+
+    def __len__(self):
+        return len(self.x)
+
+    def set_range(self, start_index: int, end_index: int):
+        self.it = iter(self.x[i : i + 1] for i in range(start_index, end_index))
 
     def get_next(self):
         x = next(self.it, None)
         return None if x is None else {INPUT: x}
+
+
+def _chunk(n: int) -> int:
+    """Largest chunk size <= CALIB_CHUNK that divides n (ORT requires it)."""
+    return next(s for s in range(min(CALIB_CHUNK, n), 0, -1) if n % s == 0)
 
 
 def fp32_nodes(model: onnx.ModelProto) -> list[str]:
@@ -126,6 +145,7 @@ def quantize(fp32: Path, out: Path, calib: np.ndarray) -> Path:
         weight_type=QuantType.QInt8,
         calibrate_method=CalibrationMethod.Percentile,
         nodes_to_exclude=fp32_nodes(onnx.load(str(pre))),
+        extra_options={"CalibStridedMinMax": _chunk(len(calib))},
     )
     pre.unlink()
     return out
