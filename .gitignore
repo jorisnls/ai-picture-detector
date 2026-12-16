@@ -7,8 +7,6 @@
 *.ckpt
 *.npy
 *.npz
-# keep exported web model out until we decide on hosting
-web/public/models/
 
 # python
 __pycache__/
