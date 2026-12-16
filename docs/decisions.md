@@ -296,6 +296,18 @@ before deploying; never loosen the bar after seeing the numbers. The heatmap is 
 image, so it never claims to cover parts the model didn't look at.
 Fixtures are GenImage test images: gitignored and served only by the dev server, never deployed.
 
+**Change after the first browser run (2026-12-16): the resize is PIL's, reimplemented (`web/src/resize.ts`).** The
+first run failed the bar: mean |Δp| 0.135, max 0.52, one verdict flip (Chrome 159). A stage-by-stage test found the
+cause: the browser decoding PIL's own JPEG gave the same logits (|Δ| < 0.005); the browser's JPEG q95 encode +
+decode of PIL's resized pixels matched on 18 of 20 images (two moved by 0.09 and 1.19 logits); the canvas resize
+moved downscaled real photos by about +2.5 logits towards "fake". The detector reacts to resampling traces, so "close
+enough" scaling is not close enough. Fix: PIL's bicubic resample (Resample.c: a = −0.5 kernel, support scaled by the
+downscale factor, 22-bit fixed-point weights, horizontal then vertical pass, each rounded to 8 bits) ported to
+TypeScript, computing only the 256 × 256 crop; unit-tested byte-for-byte against Pillow output. Images are decoded
+without colour-profile conversion, as PIL does. Still the browser's: JPEG encoder/decoder (Chrome uses
+libjpeg-turbo, like Pillow; other browsers may not) and EXIF orientation (applied in the browser, not in training,
+so a phone photo isn't analysed sideways). The bar was not changed.
+
 ## D33 — Hosting: GitHub Pages via Actions, model committed, no third-party requests
 `.github/workflows/pages.yml` tests and builds `web/` on every push to main that touches it and deploys `web/dist`.
 The shipped model is committed to `web/public/models/detector.onnx` (int8 ≈ 25 MB, well under GitHub's 100 MB file

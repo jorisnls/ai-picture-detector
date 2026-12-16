@@ -2,9 +2,12 @@
  * Browser copy of the canonical preprocessing (ml/data/preprocess.py, D8) + the model's eval
  * transform (ml/models/resnet.py), D32:
  *   short side -> 256, center crop 256, JPEG q95 round-trip, center crop 224, ImageNet normalize.
- * The canvas resampler and JPEG encoder are not PIL's, so scores differ slightly; the gap is
- * measured on fixtures (parity.html), not assumed away.
+ * The resize is PIL's bicubic reproduced exactly (resize.ts): the canvas's own scaling moved
+ * real photos by ~2.5 logits. The JPEG encoder/decoder is the browser's; in Chrome it matched
+ * PIL to ~0 logits on the fixtures. The gap is measured on fixtures (parity.html), not assumed.
  */
+
+import { resizeWindow } from "./resize";
 
 export const SIZE = 256; // ml.data.preprocess.SIZE
 export const JPEG_QUALITY = 0.95; // ml.data.preprocess.JPEG_QUALITY
@@ -55,17 +58,21 @@ function canvas(w: number, h: number): OffscreenCanvasRenderingContext2D {
 
 /** Any image file the browser can decode -> model input + the crop it covers. */
 export async function prepare(file: Blob): Promise<Prepared> {
-  const bitmap = await createImageBitmap(file); // applies EXIF orientation
-  const original = { w: bitmap.width, h: bitmap.height };
+  // applies EXIF orientation (PIL in training did not; a sideways crop helps no one here).
+  // No colour-profile conversion: PIL ignores embedded ICC profiles too.
+  const bitmap = await createImageBitmap(file, { colorSpaceConversion: "none" });
+  const { width: w, height: h } = bitmap;
+  const original = { w, h };
+  const full = canvas(w, h);
+  full.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const pixels = full.getImageData(0, 0, w, h).data;
 
-  // 1. short side -> 256 and center crop 256, in one draw (same pixels as resize-then-crop)
-  const dims = resizeDims(bitmap.width, bitmap.height);
+  // 1. short side -> 256 (PIL bicubic) and center crop 256, computing only the crop
+  const dims = resizeDims(w, h);
   const { left, top } = centerCrop(dims.w, dims.h, SIZE);
   const a = canvas(SIZE, SIZE);
-  a.imageSmoothingEnabled = true;
-  a.imageSmoothingQuality = "high";
-  a.drawImage(bitmap, -left, -top, dims.w, dims.h);
-  bitmap.close();
+  a.putImageData(new ImageData(resizeWindow(pixels, w, h, dims.w, dims.h, left, top, SIZE, SIZE), SIZE, SIZE), 0, 0);
 
   // 2. JPEG q95 round-trip: training images were all re-encoded this way (D8). Transparent
   //    pixels become black, as with every JPEG encoder.
