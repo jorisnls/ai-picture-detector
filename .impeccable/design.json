@@ -1,0 +1,207 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-16T10:50:29+00:00",
+ "title": "Design System: AI Image Detector",
+ "extensions": {
+  "colorMeta": {
+   "ink": {
+    "role": "primary",
+    "displayName": "Ink",
+    "canonical": "#141414",
+    "tonalRamp": [
+     "#141414",
+     "#262626",
+     "#3b3b3b",
+     "#5e5e5e",
+     "#8a8a8a",
+     "#bdbdbd",
+     "#d9d9d9",
+     "#f2f2f2"
+    ]
+   },
+   "paper": {
+    "role": "neutral",
+    "displayName": "Paper",
+    "canonical": "#ffffff"
+   },
+   "data-fake": {
+    "role": "data",
+    "displayName": "Towards AI-generated",
+    "canonical": "#e34948",
+    "tonalRamp": [
+     "#391313",
+     "#681d1c",
+     "#9c2221",
+     "#d32322",
+     "#dd5150",
+     "#e18584",
+     "#e9b9b9",
+     "#f8eded"
+    ]
+   },
+   "data-real": {
+    "role": "data",
+    "displayName": "Towards real",
+    "canonical": "#2a78d6",
+    "tonalRamp": [
+     "#152538",
+     "#1f3f65",
+     "#265997",
+     "#2973cc",
+     "#5590d8",
+     "#88afdd",
+     "#bbcfe7",
+     "#edf2f7"
+    ]
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "The score numeral in panel c."
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "The one claim per limits block."
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "Section headings."
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "Ledes, method steps, limit text."
+   },
+   "caption": {
+    "displayName": "Caption",
+    "purpose": "The figure caption only (serif)."
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "Legends, ticks, status, drop note."
+   },
+   "source": {
+    "displayName": "Source",
+    "purpose": "Results file paths under claims."
+   }
+  },
+  "shadows": [
+   {
+    "name": "tooltip",
+    "value": "0 4px 12px rgba(0, 0, 0, 0.18)",
+    "purpose": "Chart tooltip only; content is flat."
+   }
+  ],
+  "motion": [
+   {
+    "name": "hover",
+    "value": "160ms ease-out",
+    "purpose": "Button background/colour."
+   },
+   {
+    "name": "drop-hover",
+    "value": "180ms ease-out",
+    "purpose": "Drop target background/border."
+   },
+   {
+    "name": "busy-sweep",
+    "value": "1.1s ease-out infinite",
+    "purpose": "Light sweep over panels while analysing; off under reduced motion."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "two-up",
+    "value": "1360px"
+   },
+   {
+    "name": "phone",
+    "value": "720px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Primary Button",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "The one main action under the figure (Choose an image / Try another image).",
+   "html": "<button class=\"ds-btn ds-btn-primary\">Try another image</button>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);font:600 15px var(--sans);cursor:pointer;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-btn:focus-visible{outline:2px solid var(--real);outline-offset:2px}.ds-btn-primary{background:var(--ink);color:#fff}.ds-btn-primary:hover{background:#333}.ds-btn-primary:active{background:#000}"
+  },
+  {
+   "name": "Secondary Button",
+   "kind": "button",
+   "refersTo": "button-secondary",
+   "description": "Secondary action next to the primary (Read the method).",
+   "html": "<button class=\"ds-btn\">Read the method</button>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);font:600 15px var(--sans);cursor:pointer;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-btn:focus-visible{outline:2px solid var(--real);outline-offset:2px}.ds-btn:hover{background:#f2f2f2}.ds-btn:active{background:#e8e8e8}"
+  },
+  {
+   "name": "Drop Target",
+   "kind": "input",
+   "refersTo": "drop-target",
+   "description": "Panel a before a drop: dashed frame on wash, pick/paste hint.",
+   "html": "<div class=\"ds-drop\"><div><div class=\"ds-drop-title\">Drop an image here</div><div>or <a href=\"#\">choose a file</a>, or paste with ⌘V / Ctrl V</div><div class=\"ds-drop-note\">JPEG, PNG, WebP or AVIF. It stays on this device.</div></div></div>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-drop{display:grid;place-items:center;width:400px;max-width:100%;aspect-ratio:1;background:#fafafa;border:1px dashed var(--rule-strong);text-align:center;color:var(--ink-2);font:15px/1.55 var(--sans);cursor:pointer;transition:background-color 180ms ease-out,border-color 180ms ease-out}.ds-drop:hover{border-color:var(--ink-2)}.ds-drop:focus-visible{outline:2px solid var(--real);outline-offset:2px}.ds-drop a{color:inherit;text-decoration-color:var(--rule-strong);text-underline-offset:3px}.ds-drop-title{font-size:19px;font-weight:600;color:var(--ink)}.ds-drop-note{margin-top:6px;font-size:13px}"
+  },
+  {
+   "name": "Score Readout",
+   "kind": "custom",
+   "refersTo": "display",
+   "description": "Panel c: the score numeral and the verdict word in its data text colour.",
+   "html": "<div class=\"ds-readout\"><span class=\"ds-pct\">87 %</span><span class=\"ds-verdict\">Leans AI-generated</span></div>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-readout{display:flex;align-items:baseline;gap:4px 14px;font-family:var(--sans)}.ds-pct{font-size:64px;font-weight:600;line-height:1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--ink)}.ds-verdict{font-size:20px;font-weight:600;color:#c4302f}"
+  },
+  {
+   "name": "Figure Caption",
+   "kind": "custom",
+   "refersTo": "caption",
+   "description": "The serif caption that states result and limits together.",
+   "html": "<p class=\"ds-caption\"><b>Figure 1.</b> The model gives this image 13 %: it leans real. <b>a</b>, The 224 × 224 px crop the model saw. <b>b</b>, Where the model looked.</p>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-caption{max-width:76ch;margin:0;font:17px/1.6 var(--serif);color:#2a2a2a}.ds-caption b{font-family:var(--sans);font-weight:700}"
+  },
+  {
+   "name": "Limit Block",
+   "kind": "card",
+   "refersTo": "headline",
+   "description": "One measured limit: heading, claim, text, source file. No card chrome.",
+   "html": "<div class=\"ds-limit\"><h3>On real photos unlike its training photos</h3><p class=\"ds-big\">31 % false alarms</p><p>It learned \"real\" from ImageNet photos.</p><div class=\"ds-source\">results/unseen/unseen_resnet50_controlled.json</div></div>",
+   "css": ":host{--paper:#fff;--ink:#141414;--ink-2:#5e5e5e;--rule:#d9d9d9;--rule-strong:#bdbdbd;--fake:#e34948;--real:#2a78d6;--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-limit{font:16px/1.55 var(--sans);color:var(--ink);max-width:60ch}.ds-limit h3{margin:0 0 8px;font-size:16px;font-weight:650}.ds-limit p{margin:0 0 10px}.ds-big{font-size:36px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;font-variant-numeric:tabular-nums}.ds-source{font:12px/1.5 var(--mono);color:var(--ink-2);overflow-wrap:anywhere}"
+  }
+ ],
+ "narrative": {
+  "northStar": "The Journal Figure",
+  "overview": "Every analysis is typeset as Figure 1 of a paper: panel **a** is the crop the model saw, **b** its activation map, **c**\nthis score placed on the measured distribution of test scores, and a serif caption states the result and its limits\nin the same breath. The page refuses the category default of a big red percentage, a toggle and a yellow disclaimer\nbox. Below the figure, the limits are reported like a results section: each claim with its number and the results file\nit came from.\n\nThe world is print-plain: white page, near-black ink, hairline rules, no card chrome, no shadows on content. Colour is\ndata, never decoration.",
+  "keyCharacteristics": [
+   "Bold lowercase panel letters (a, b, c) hung outside the panel edge on wide screens.",
+   "One serif voice, reserved for the figure caption; everything else is sans with tabular numerals.",
+   "Red and blue appear only where they encode \"towards AI-generated\" and \"towards real\".",
+   "Every number on the page traces to a file in `results/`, printed under it in monospace."
+  ],
+  "rules": [
+   {
+    "name": "The Colour Is Data Rule",
+    "body": "Red and blue mean \"towards AI-generated\" and \"towards real\" and nothing else: no red buttons, no blue links, no accent tints. A third hue needs a new data meaning.",
+    "section": "colors"
+   },
+   {
+    "name": "The One Serif Rule",
+    "body": "The serif belongs to the caption. A serif anywhere else turns the figure caption into a style instead of a voice.",
+    "section": "typography"
+   }
+  ],
+  "dos": [
+   "**Do** set every result as a figure: panels a/b/c plus one caption that says what the number means and how far to trust it.",
+   "**Do** print the results file under every measured claim (mono 12px, secondary ink).",
+   "**Do** keep numerals tabular (`font-variant-numeric: tabular-nums`).",
+   "**Do** give heatmap meaning in text too (caption sentence and `aria-label`)."
+  ],
+  "donts": [
+   "**Don't** use red (#e34948) or blue (#2a78d6) for anything but the two data meanings.",
+   "**Don't** add card chrome, shadows on content, or radii above 4px.",
+   "**Don't** add warning banners or badge verdicts; uncertainty belongs in the caption.",
+   "**Don't** load third-party fonts, scripts or images: the page makes no request off its own origin."
+  ]
+ }
+}
