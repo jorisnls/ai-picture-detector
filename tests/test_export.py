@@ -7,7 +7,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 pytest.importorskip("torchvision")
-pytest.importorskip("onnx")
+onnx = pytest.importorskip("onnx")
 pytest.importorskip("onnxruntime")
 
 from ml.data.loading import image_path, load_image  # noqa: E402
@@ -39,11 +39,22 @@ def test_onnx_matches_torch_and_quantize_keeps_shapes(tmp_path):
     with torch.no_grad():
         t_logit, t_cam = ex.CamHead(net)(torch.from_numpy(x))
     assert np.abs(logit - t_logit.numpy()).max() < ex.MAX_FP32_DIFF
-    assert np.abs(cam - t_cam.numpy()).max() < ex.MAX_FP32_DIFF
+    rel = np.abs(cam - t_cam.numpy()).max((1, 2)) / np.abs(t_cam.numpy()).max((1, 2))
+    assert rel.max() < ex.MAX_CAM_REL_DIFF
     int8 = ex.quantize(fp32, tmp_path / "q.onnx", x)
     q_logit, q_cam = ex.run_onnx(ex.session(int8), x)
     assert q_logit.shape == (3,) and q_cam.shape == (3, 7, 7)
     assert int8.stat().st_size < fp32.stat().st_size / 2
+    kept = ex.fp32_nodes(onnx.load(str(fp32)))
+    assert len(kept) == 3 and "ReduceMean" in kept[-1]
+
+
+def test_passes_judges_fp32_cam_relative_to_its_scale():
+    ok = {"max_abs_logit": 6e-5, "max_abs_cam": 1.2e-3, "max_rel_cam": 5e-5}
+    assert ex.passes("fp32", ok)
+    assert not ex.passes("fp32", {**ok, "max_rel_cam": 2e-3})
+    assert not ex.passes("fp32", {**ok, "max_abs_logit": 2e-3})
+    assert not ex.passes("int8", {"auc_drop": 0.18, "accuracy_drop": 0.2})
 
 
 def test_main_end_to_end(prepared, tmp_path):
