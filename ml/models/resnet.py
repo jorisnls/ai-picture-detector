@@ -4,6 +4,7 @@ Needs torch/torchvision, so it only runs on Kaggle (D6).
 Pure image loading lives in ml.data.loading.
 """
 
+import random
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import models
 from torchvision import transforms as T
 
+from ml.data.augment import degrade
 from ml.data.loading import load_image
 from ml.data.manifest import Record
 from ml.eval.metrics import scores
@@ -23,9 +25,14 @@ MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)  # ImageNet statistics
 DEFAULTS = {"epochs": 3, "batch_size": 64, "lr": 1e-4, "weight_decay": 1e-4, "seed": 0}
 
 
-def transforms(mode: str, train: bool) -> T.Compose:
+def _degrade(img):
+    return degrade(img, random)  # torch seeds `random` in every DataLoader worker
+
+
+def transforms(mode: str, train: bool, degraded: bool = False) -> T.Compose:
     steps = [T.Resize(RESIZE)] if mode == "naive" else []
     if train:
+        steps += [T.Lambda(_degrade)] if degraded else []  # M9, D35
         steps += [T.RandomCrop(CROP), T.RandomHorizontalFlip()]
     else:
         steps += [T.CenterCrop(CROP)]
@@ -33,10 +40,12 @@ def transforms(mode: str, train: bool) -> T.Compose:
 
 
 class Images(Dataset):
-    def __init__(self, records: list[Record], mode: str, train: bool, data_root, raw_root):
+    def __init__(
+        self, records: list[Record], mode: str, train: bool, data_root, raw_root, degraded=False
+    ):
         self.records, self.mode = records, mode
         self.roots = (Path(data_root), Path(raw_root))
-        self.tf = transforms(mode, train)
+        self.tf = transforms(mode, train, degraded)
 
     def __len__(self):
         return len(self.records)
@@ -105,12 +114,14 @@ def train(
     pretrained: bool = True,
     num_workers: int = 4,
     device=None,
+    degraded: bool = False,
 ) -> nn.Module:
     """Fixed epochs, cosine LR, keep the last epoch. Val is only logged, never used to pick."""
     device = _device(device)
     torch.manual_seed(seed)
+    random.seed(seed)
     model = build_model(pretrained).to(device)
-    ds = Images(train_records, mode, True, data_root, raw_root)
+    ds = Images(train_records, mode, True, data_root, raw_root, degraded)
     loader = _loader(ds, batch_size, True, num_workers, seed)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs * len(loader))

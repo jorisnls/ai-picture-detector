@@ -154,7 +154,7 @@ def _models(args, train, config=None):
     """Yield (model, randomized model, info) one at a time, so only one sits on the GPU."""
     net = resnet.build_model(pretrained=False)
     net.load_state_dict(torch.load(args.resnet, map_location="cpu"))
-    m = heatmap.resnet_model(net)
+    m = heatmap.resnet_model(net, args.name)
     yield m, heatmap.randomized(m, net), {"model": "resnet50", "checkpoint": args.resnet.name}
     for backbone in args.backbones:
         p, _ = fit_probe(backbone, train, args.clip_cache)
@@ -173,10 +173,11 @@ def main(argv=None, config=None) -> None:
     """`config`: tiny CLIPVisionConfig for tests (random weights, no download)."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, required=True)
-    ap.add_argument("--clip-cache", type=Path, required=True)
+    ap.add_argument("--clip-cache", type=Path, help="only needed with --backbones")
     ap.add_argument("--resnet", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--backbones", nargs="+", default=sorted(clip.BACKBONES))
+    ap.add_argument("--name", default="resnet50_controlled", help="name of the ResNet checkpoint")
+    ap.add_argument("--backbones", nargs="*", default=sorted(clip.BACKBONES))
     ap.add_argument("--n-splice", type=int, default=200)
     ap.add_argument("--n-plain", type=int, default=100)
     ap.add_argument("--batch-size", type=int, default=64)

@@ -1,0 +1,18 @@
+{
+  "id": "jorisnls/aipd-10-export-v2",
+  "title": "aipd-10-export-v2",
+  "code_file": "10_export_v2.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "yangsangtai/tiny-genimage"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-09-train-v2"
+  ]
+}

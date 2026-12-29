@@ -1,0 +1,16 @@
+{
+  "id": "jorisnls/aipd-08-prepare-openfake",
+  "title": "aipd-08-prepare-openfake",
+  "code_file": "08_prepare_openfake.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-04-prepare-unseen"
+  ]
+}

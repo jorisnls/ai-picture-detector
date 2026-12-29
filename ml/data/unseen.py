@@ -45,9 +45,9 @@ def _record(data: bytes, label: int, generator: str, source: str) -> Record:
     return Record("", label, generator, SPLIT, source, fmt, w, h, sha)
 
 
-def _with_path(r: Record, pool_name: str) -> Record:
+def _with_path(r: Record, pool_name: str, folder: str = SPLIT) -> Record:
     name = f"{LABEL_NAMES[r.label]}/{r.orig_sha256[:16]}.jpg"
-    return replace(r, path=f"images/{SPLIT}/{pool_name}/{r.generator}/{name}")
+    return replace(r, path=f"images/{folder}/{pool_name}/{r.generator}/{name}")
 
 
 def _try_process(job: tuple[Path, Path]) -> bool:
@@ -86,34 +86,44 @@ def wanted(row: dict, counts: Counter, seen: set, per_generator: int, n_real: in
     return str(row["type"]).lower() != "video" and counts[row["model"]] < per_generator
 
 
-def _openfake_shards():
-    """Yield local paths of the OpenFake core/test parquet shards, one at a time (deleted after)."""
+def evenly_spaced(items: list, n: int | None) -> list:
+    """n items spread over the whole list (all of them if n is None or too large)."""
+    if n is None or n >= len(items):
+        return items
+    return [items[i * len(items) // n] for i in range(n)]
+
+
+def _openfake_shards(split: str = "test", n: int | None = None, revision: str | None = None):
+    """Yield local paths of OpenFake core/<split> parquet shards, one at a time (deleted after)."""
     from huggingface_hub import HfApi, hf_hub_download
 
-    files = HfApi().list_repo_files(OPENFAKE_REPO, repo_type="dataset")
-    for name in sorted(f for f in files if f.startswith("core/test-") and f.endswith(".parquet")):
+    files = HfApi().list_repo_files(OPENFAKE_REPO, repo_type="dataset", revision=revision)
+    names = [f for f in files if f.startswith(f"core/{split}-") and f.endswith(".parquet")]
+    for name in evenly_spaced(sorted(names), n):
         print(f"  {name}", flush=True)
-        path = Path(hf_hub_download(OPENFAKE_REPO, name, repo_type="dataset"))
+        path = Path(hf_hub_download(OPENFAKE_REPO, name, repo_type="dataset", revision=revision))
         yield path
+        path.resolve().unlink(missing_ok=True)  # the cached blob; `path` is only a link to it
         path.unlink(missing_ok=True)
 
 
 def collect_openfake(
-    out: Path, per_generator: int, n_real: int, shards=None
+    out: Path, rule, shards, folder: str = SPLIT
 ) -> tuple[list[Record], list[str]]:
     """Read shards row group by row group: metadata first, image bytes only where needed.
+    `rule(row, counts, seen)` decides from the metadata whether to take a row.
     Writes the preprocessed images; returns (records, sources of undecodable images)."""
     import pyarrow.parquet as pq
 
     meta_cols = ["label", "model", "type", "image_sha256"]
     counts, seen, records, broken = Counter(), set(), [], []
-    for shard in shards if shards is not None else _openfake_shards():
+    for shard in shards:
         pf = pq.ParquetFile(shard)
         for g in range(pf.num_row_groups):
             rows = pf.read_row_group(g, columns=meta_cols).to_pylist()
             take = []
             for i, row in enumerate(rows):
-                if wanted(row, counts, seen, per_generator, n_real):
+                if rule(row, counts, seen):
                     take.append(i)
                     seen.add(row["image_sha256"])
                     counts[row["model"]] += 1
@@ -125,7 +135,9 @@ def collect_openfake(
                 label = REAL if row["label"] == "real" else FAKE
                 data, source = images[i]["bytes"], f"{OPENFAKE_REPO}/{shard.name}#{g}:{i}"
                 try:
-                    r = _with_path(_record(data, label, row["model"], source), "openfake")
+                    r = _with_path(
+                        _record(data, label, row["model"], source), "openfake", folder
+                    )
                     with Image.open(io.BytesIO(data)) as img:
                         jpg = preprocess(img)
                 except BROKEN:
@@ -135,6 +147,7 @@ def collect_openfake(
                 (out / r.path).parent.mkdir(parents=True, exist_ok=True)
                 (out / r.path).write_bytes(jpg)
                 records.append(r)
+        print(f"  {len(records)} images kept so far", flush=True)
     return records, broken
 
 
@@ -164,7 +177,12 @@ def build(synthbuster, raise_dir, out, openfake=True, per_generator=500, n_real=
     print(f"synthbuster + raise: {len(records)} images, {len(broken)} unreadable", flush=True)
     dropped = {}
     if openfake:
-        of, of_broken = collect_openfake(out, per_generator, n_real, shards)
+        def rule(row, counts, seen):
+            return wanted(row, counts, seen, per_generator, n_real)
+
+        of, of_broken = collect_openfake(
+            out, rule, shards if shards is not None else _openfake_shards()
+        )
         broken += of_broken
         of, dropped = drop_small(of, out)
         print(f"openfake: {len(of)} images", flush=True)

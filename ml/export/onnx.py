@@ -252,6 +252,7 @@ def main(argv=None) -> None:
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--resnet", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--name", default="resnet50_controlled")
     ap.add_argument("--n-calib", type=int, default=N_CALIB)
     ap.add_argument("--n-fixtures", type=int, default=N_FIXTURES)
     ap.add_argument("--batch-size", type=int, default=64)
@@ -294,8 +295,8 @@ def main(argv=None) -> None:
             **result,
         },
         args.out / "export" / "export_resnet50.json",
-        "resnet50_controlled/export",
-        model="resnet50_controlled",
+        f"{args.name}/export",
+        model=args.name,
         protocol="export",
         split="test",
     )

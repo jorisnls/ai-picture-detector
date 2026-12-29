@@ -15,16 +15,16 @@ import torch
 
 from ml.data.manifest import read_csv
 from ml.data.unseen import pool
-from ml.eval.metrics import evaluate, scores, write_metrics, write_predictions
+from ml.eval.metrics import THRESHOLD, evaluate, scores, write_metrics, write_predictions
 from ml.models import clip, probe, resnet
 
 
-def _write(name, records, probs, out: Path, **info) -> None:
+def write_unseen(name, records, probs, out: Path, threshold=THRESHOLD, **info) -> dict:
     labels, gens = [r.label for r in records], [r.generator for r in records]
     write_predictions([r.path for r in records], labels, gens, probs,
                       out / "predictions" / f"unseen_{name}.csv")  # fmt: skip
     pools = [pool(r) for r in records]
-    m = evaluate(labels, probs, gens, pools=pools)
+    m = evaluate(labels, probs, gens, threshold, pools)
     reals = sorted({r.generator for r in records if r.label == 0})
     # pool -> its generators; reverse order puts synthbuster (older generators) first in charts
     groups = {
@@ -36,6 +36,7 @@ def _write(name, records, probs, out: Path, **info) -> None:
     o = m["overall"]
     print(f"unseen {name}: auc {o['roc_auc']:.3f}  fake_recall {o['fake_recall']:.3f}  "
           f"real_recall {o['real_recall']:.3f}", flush=True)  # fmt: skip
+    return m
 
 
 def fit_probe(backbone: str, train, clip_cache: Path):
@@ -55,9 +56,9 @@ def score_clip(backbone, train, test, records, args, config=None) -> None:
         X = clip.extract(records, encoder, args.unseen, args.batch_size, args.num_workers)
         clip.save(cache, records, X)
     emb = clip.load(cache)
-    _write(f"clip_{backbone}", records, probe.predict(p, probe.stack(emb, records)), args.out,
-           model=f"clip_{backbone}", backbone=backbone, hf_id=clip.BACKBONES[backbone],
-           genimage_test_accuracy=acc)  # fmt: skip
+    write_unseen(f"clip_{backbone}", records, probe.predict(p, probe.stack(emb, records)),
+                 args.out, model=f"clip_{backbone}", backbone=backbone,
+                 hf_id=clip.BACKBONES[backbone], genimage_test_accuracy=acc)  # fmt: skip
 
 
 def score_resnet(records, args) -> None:
@@ -65,8 +66,8 @@ def score_resnet(records, args) -> None:
     model.load_state_dict(torch.load(args.resnet, map_location="cpu"))
     probs = resnet.predict(model, records, "controlled", args.unseen, args.unseen,
                            num_workers=args.num_workers)  # fmt: skip
-    _write("resnet50_controlled", records, probs, args.out, model="resnet50",
-           checkpoint=args.resnet.name)  # fmt: skip
+    write_unseen("resnet50_controlled", records, probs, args.out, model="resnet50",
+                 checkpoint=args.resnet.name)  # fmt: skip
 
 
 def main(argv=None, config=None) -> None:

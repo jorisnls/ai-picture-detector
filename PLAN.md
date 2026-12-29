@@ -40,6 +40,11 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Vite + TS app: drag & drop, probability, heatmap overlay, honest disclaimer → journal-figure page (panels a/b/c + caption, limits with source files); browser parity on 20 fixtures: mean |Δp| < 0.0001, 0 verdict flips, ~0.55 s/image (Chrome 159), after porting PIL's bicubic resize (D32; `web/`, `DESIGN.md`)
 - [x] Deploy to GitHub Pages → https://jorisnls.github.io/ai-picture-detector/ (no third-party requests; first visit downloads the 94 MB model once, ~17 s on a cold load; D33)
 
+## M9 — Better model (D27, D34–D36) — before M7 and M8
+- [ ] Training data: OpenFake `core/train` slice (newer generators, LAION + Pexels photos), leakage-checked against the unseen set (notebook `jorisnls/aipd-08-prepare-openfake`)
+- [ ] Retrain with choices made on dev generators only, score once on the unseen set, apply the ship rule (notebook `jorisnls/aipd-09-train-v2`)
+- [ ] If it passes: export, browser parity, new threshold and page text, deploy (notebook `jorisnls/aipd-10-export-v2`)
+
 ## M7 — Robustness & attacks (security part)
 - [ ] Accuracy vs. JPEG quality, resize, screenshot/re-encode
 - [ ] Adversarial evasion (FGSM/PGD) — how cheap is it to fool the detector?
@@ -48,7 +53,3 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [ ] README: results charts, demo GIF, limitations
 - [ ] Model card
 - [ ] Optional: blog post / write-up
-
-## M9 — Better model (D27)
-- [ ] Add newer generators and more varied real photos to training (keep the M4 unseen set, or a held-out part, as the final test)
-- [ ] Retrain, re-score on the unseen set, swap the improved weights into the app

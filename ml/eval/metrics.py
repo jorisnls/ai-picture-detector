@@ -103,6 +103,15 @@ def evaluate(
     }
 
 
+def threshold_for_false_alarms(real_probs: dict[str, Sequence[float]], max_rate: float) -> float:
+    """Smallest whole-percent threshold >= 0.5 at which every group of real photos has at most
+    `max_rate` of its images called fake (D36). Pass validation reals only, never test reals."""
+    for t in range(50, 101):
+        if all((np.asarray(p) >= t / 100).mean() <= max_rate for p in real_probs.values()):
+            return t / 100
+    raise ValueError("no threshold reaches the false-alarm limit")
+
+
 def _git_info() -> dict:
     root = Path(__file__).resolve().parents[2]
     try:

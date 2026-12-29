@@ -331,3 +331,54 @@ Design: built with the impeccable skill (project scope, telemetry off). Product 
 - **Deploy (D33)**: https://jorisnls.github.io/ai-picture-detector/. The live page requests only its own files (page, JS,
   CSS, ONNX Runtime WASM, model). First visit: model ready after ~17 s on a cold load (94 MB download), then ~0.6 s per
   image. Console clean.
+
+## D34 — M9 training data: GenImage + a slice of OpenFake `core/train` (`ml/data/openfake_train.py`)
+M9 comes before M7/M8 (owner's call): a new model would invalidate the robustness numbers and README charts.
+OpenFake's train split has ~70 newer generators and two kinds of real photo (LAION web images, Pexels stock photos), and by
+design shares no generator, image or real-photo source with its test split, which is our headline unseen test (D24).
+- 12 of 608 shards, evenly spaced, revision pinned to `v2.0`: ~48k rows. The shards are well mixed (checked on their
+  metadata before the run), so more shards would mostly add more of the same generators.
+- At most 1,000 fakes per generator, so SD 3.5 / SD 2.1 / Flux.1 don't dominate. As many reals as fakes, half LAION and
+  half Pexels. 90/10 train/val.
+- Skipped: video frames (the app takes photos), watermarked images (the watermark would be a shortcut) and
+  `tiny-random-sana` (a randomly initialized toy model that outputs noise).
+- Leakage: a test-set generator in the training rows stops the run; images whose SHA-256 is in GenImage or the unseen
+  set are never taken; both are checked again on the written files.
+- **Consequence for Synthbuster:** OpenFake train contains DALL·E 3, SDXL and SD 1.x/2.1, so Synthbuster no longer tests
+  unseen generators. It now tests mostly known generators from another source.
+Licence: CC-BY-NC 4.0. Non-commercial project, no images redistributed, dataset credited on the page.
+Rejected: the newer `supplement_*` configs (partly the same generators as our test set).
+
+## D35 — Same ResNet-50, plus random degradation in training (`ml/data/augment.py`)
+The architecture stays: it is the only one with a heatmap that passed D29, and the export and browser code fit it. The
+lever is data (D26 outcome). Training settings are D15's, unchanged.
+New risk: LAION photos were JPEG-compressed on the web, many fakes are clean PNGs, and D8's final q95 pass does not erase
+that. "Old JPEG traces = real" would be the M3 shortcut again. So training images are randomly shrunk and enlarged
+(p 0.5, factor 0.5–1) and randomly re-saved as JPEG (p 0.5, quality 50–95), blind to the label. Evaluation and browser
+preprocessing don't change. Whether it helps is measured, not assumed (D36), and results are also reported per
+original file format. Rejected: a new architecture or a hyperparameter search in the same round (then we couldn't say
+what caused the change).
+
+## D36 — How the M9 model is chosen, and when it may ship (fixed before training)
+The unseen set must stay a final exam, so every choice is made on other data:
+1. **Dev generators** `gpt-image-1`, `midjourney-6`, `imagen-4.0`, `hidream-i1-full`, `flux.2-*` are left out of a first pair of
+   trainings (with and without degradation) and scored against the OpenFake validation reals. Higher mean AUC wins;
+   a difference under 0.01 goes to the degraded variant.
+2. The winner is retrained on everything, dev generators included.
+3. **Threshold:** the owner's preference is that a false alarm on a real photo is the worse mistake. The verdict line is
+   the smallest whole percent ≥ 50 at which at most 5 % of validation reals are flagged in each of ImageNet, LAION and
+   Pexels. The percentage shown is not altered; scores between 50 % and the line are called "Unclear".
+4. The final model is scored once on the GenImage test and the unseen set, at the threshold (and at 0.5, to compare with M4).
+
+**Ship rule** (`python -m ml.eval.ship`), all must hold, else the current model stays live. One round only (owner's call).
+
+| check | M4 model (at 0.5) | needed |
+|---|---|---|
+| mean AUC, 2025–26 generators (OpenFake test) | 0.601 | ≥ 0.70 |
+| DOCCI real photos kept | 0.694 | ≥ 0.85 |
+| RAISE real photos kept | 0.745 | ≥ 0.80 |
+| GenImage test AUC | 0.980 | ≥ 0.95 |
+| heatmap pointing game | 0.785 | ≥ 0.60 and above its random backbone |
+| export and browser parity | pass | D31 and D32 limits, unchanged |
+
+Known limit: we had seen the unseen set's M4 results, and they motivated M9. No M9 choice uses that set.

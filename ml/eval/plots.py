@@ -212,7 +212,9 @@ def unseen(runs: list[dict], path: Path) -> None:
     for label in ax.get_xticklabels():
         label.set_horizontalalignment("right")
     ax.set_ylabel("fakes caught / reals let through", color=INK_2, fontsize=9)
-    _finish(fig, ax, "Never-seen generators and real photos (threshold 0.5)", path, True)
+    thresholds = sorted({r.get("threshold", 0.5) for r in runs})
+    title = f"Outside test sets (threshold {', '.join(map(str, thresholds))})"
+    _finish(fig, ax, title, path, True)
 
 
 def main(argv=None) -> list[Path]:

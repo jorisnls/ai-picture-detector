@@ -1,0 +1,17 @@
+{
+  "id": "jorisnls/aipd-09-train-v2",
+  "title": "aipd-09-train-v2",
+  "code_file": "09_train_v2.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-04-prepare-unseen",
+    "jorisnls/aipd-08-prepare-openfake"
+  ]
+}

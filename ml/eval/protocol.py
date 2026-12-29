@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from ml.data.manifest import Record
-from ml.eval.metrics import evaluate, write_metrics
+from ml.eval.metrics import THRESHOLD, evaluate, write_metrics
 
 # fit_predict(train, val, test) -> p(fake) for each test record, in order
 FitPredict = Callable[[list[Record], list[Record], list[Record]], Sequence[float]]
@@ -37,8 +37,8 @@ def logo_split(
     return train, val, test
 
 
-def evaluate_records(records: list[Record], probs: Sequence[float]) -> dict:
-    return evaluate([r.label for r in records], probs, [r.generator for r in records])
+def evaluate_records(records: list[Record], probs: Sequence[float], threshold=THRESHOLD) -> dict:
+    return evaluate([r.label for r in records], probs, [r.generator for r in records], threshold)
 
 
 def _mean(values) -> float | None:
