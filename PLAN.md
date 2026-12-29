@@ -41,7 +41,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Deploy to GitHub Pages → https://jorisnls.github.io/ai-picture-detector/ (no third-party requests; first visit downloads the 94 MB model once, ~17 s on a cold load; D33)
 
 ## M9 — Better model (D27, D34–D36) — before M7 and M8
-- [ ] Training data: OpenFake `core/train` slice (newer generators, LAION + Pexels photos), leakage-checked against the unseen set (notebook `jorisnls/aipd-08-prepare-openfake`)
+- [x] Training data: OpenFake `core/train` slice (newer generators, LAION + Pexels photos) → 35,932 images, 65 generators, half real, 0 generators or images shared with the test sets (`results/v2/openfake_train_summary.json`; notebook `jorisnls/aipd-08-prepare-openfake`)
 - [ ] Retrain with choices made on dev generators only, score once on the unseen set, apply the ship rule (notebook `jorisnls/aipd-09-train-v2`)
 - [ ] If it passes: export, browser parity, new threshold and page text, deploy (notebook `jorisnls/aipd-10-export-v2`)
 
