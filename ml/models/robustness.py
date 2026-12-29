@@ -108,7 +108,8 @@ def _success(labels, pools, clean, attacked, threshold) -> dict:
 
 
 def run_attacks(model, surrogate, x, labels, pools, threshold, device):
-    """-> (metrics, {attack: {eps: probs}}, clean probs, attacked images at EPS_SHOWN)."""
+    """-> (metrics, {attack: {eps: probs}}, clean probs, attacked images and
+    their logits at EPS_SHOWN)."""
     makers = {
         "noise": lambda e: attack.noise(x, e),
         "fgsm": lambda e: attack.fgsm(model, x, labels, e, device),
@@ -125,13 +126,14 @@ def run_attacks(model, surrogate, x, labels, pools, threshold, device):
             moved = int(np.abs(adv.astype(int) - x.astype(int)).max())
             if moved > e:
                 raise AssertionError(f"{name}: moved a pixel by {moved}, allowed {e}")
-            p = _sigmoid(attack.score(model, adv, device))
+            logits = attack.score(model, adv, device)
+            p = _sigmoid(logits)
             probs[name][e] = p
             s = result[name][str(e)] = _success(labels, pools, clean, p, threshold)
             print(f"  {name} eps {e}: fakes missed {s['fake_missed']}, "
                   f"reals accused {s['real_accused']}", flush=True)  # fmt: skip
             if name == "pgd" and e == EPS_SHOWN:
-                shown = adv
+                shown, shown_logits = adv, logits
     resaved = {}
     for how, fn in RESAVES.items():
         resaved[how] = {}
@@ -139,10 +141,10 @@ def run_attacks(model, surrogate, x, labels, pools, threshold, device):
             seen = np.stack([attack.app_view_pil(fn(Image.fromarray(im))) for im in images])
             p = _sigmoid(attack.score_seen(model, seen, device))
             resaved[how][which] = _success(labels, pools, clean, p, threshold)
-    return {"attacks": result, "resaved": resaved}, probs, clean, shown
+    return {"attacks": result, "resaved": resaved}, probs, clean, shown, shown_logits
 
 
-def write_fixtures(records, adv, clean, attacked, out: Path, n: int = 10) -> None:
+def write_fixtures(records, adv, clean, logits, out: Path, n: int = 10) -> None:
     """n attacked PNGs (half fake), picked at random and not by success (D39)."""
     out.mkdir(parents=True, exist_ok=True)
     labels, rng, rows = np.array([r.label for r in records]), np.random.default_rng(0), []
@@ -152,10 +154,9 @@ def write_fixtures(records, adv, clean, attacked, out: Path, n: int = 10) -> Non
             r = records[i]
             file = f"{len(rows):02d}_{'fake' if label else 'real'}_{r.generator}.png"
             Image.fromarray(adv[i]).save(out / file)
-            p = float(attacked[i])
             rows.append({"file": file, "source": r.source, "label": label,
-                         "generator": r.generator, "p_before": float(clean[i]), "p_fake": p,
-                         "logit": float(np.log(p / (1 - p)))})  # fmt: skip
+                         "generator": r.generator, "p_before": float(clean[i]), "p_fake": float(_sigmoid(logits[i])),
+                         "logit": float(logits[i])})  # fmt: skip
     (out / "expected.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
@@ -203,7 +204,9 @@ def main(argv=None) -> None:
     x = np.stack([np.asarray(crop(Image.open(file_of[r.path]))) for r in chosen])
     y, p = np.array([r.label for r in chosen]), np.array([pool_name(r) for r in chosen])
     surrogate = _load(args.surrogate, device)
-    result, adv_probs, clean, adv = run_attacks(model, surrogate, x, y, p, args.threshold, device)
+    result, adv_probs, clean, adv, adv_logits = run_attacks(
+        model, surrogate, x, y, p, args.threshold, device
+    )
     write_metrics({"threshold": args.threshold, "eps": list(EPS), "eps_shown": EPS_SHOWN,
                    "pgd_steps": attack.PGD_STEPS, "n": len(chosen), **result},
                   args.out / f"attack_{NAME}.json", f"{NAME}/attack", model=NAME,
@@ -214,7 +217,7 @@ def main(argv=None) -> None:
                               args.out / "predictions" / f"attack_{name}_{e}.csv")  # fmt: skip
 
     shown = adv_probs["pgd"][EPS_SHOWN]
-    write_fixtures(chosen, adv, clean, shown, args.out / "fixtures")
+    write_fixtures(chosen, adv, clean, adv_logits, args.out / "fixtures")
     right = (clean >= args.threshold) == (y == 1)
     ids = [i for lab in (1, 0) for i in np.flatnonzero((y == lab) & right & (p == "genimage"))[:2]]
     if ids:
