@@ -217,3 +217,13 @@ Plain-English explanations of each part, written so the owner can defend it in a
   activations in memory, fixed by calibrating 32 images at a time), success. The Chrome extension wasn't connected, so
   the browser checks ran in headless Chrome driven by a small script.
 
+## M9 — A better detector with a worse heatmap
+- **What we did.** Trained the same kind of model again, on newer AI images and more varied real photos.
+- **What got better.** On 2025–26 generators the ranking score (AUC: 0.5 = guessing, 1 = perfect) rose from 0.60 to 0.82.
+  Of the unfamiliar real photos, 89–97 % are now left alone, up from 69–75 %. So more varied training data was the right lever.
+- **What got worse.** We paste a piece of an AI image into a real photo and check whether the heatmap's hottest point lands on
+  it. The old model managed 79 %, the new one 58 %. An untrained network gets 49 %, so the new map says little about
+  what the model learned.
+- **Why it isn't live.** We wrote the pass marks down before training, and the heatmap needed 60 %. It missed narrowly.
+  Lowering a mark after seeing the score would make the mark worthless, so the rule's answer stands: keep the old model.
+- **So what.** Knowing *whether* an image is fake and showing *where* are separate skills. Improving one can hurt the other.

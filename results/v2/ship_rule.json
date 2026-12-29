@@ -1,0 +1,39 @@
+{
+  "name": "resnet50_v2/ship_rule",
+  "created": "2026-12-29T17:30:09+00:00",
+  "git_commit": "62ff49f48b107ba2c97f5bc4594064bf6e9d4b07",
+  "git_dirty": false,
+  "checks": {
+    "mean_auc_2025_26_generators": {
+      "value": 0.818240486028558,
+      "needed": 0.7,
+      "ok": true
+    },
+    "docci_reals_kept": {
+      "value": 0.8926666666666667,
+      "needed": 0.85,
+      "ok": true
+    },
+    "raise_reals_kept": {
+      "value": 0.9669669669669669,
+      "needed": 0.8,
+      "ok": true
+    },
+    "genimage_test_auc": {
+      "value": 0.9799979591836734,
+      "needed": 0.95,
+      "ok": true
+    },
+    "heatmap_pointing_game": {
+      "value": 0.58,
+      "needed": 0.6,
+      "ok": false
+    },
+    "heatmap_beats_random_backbone": {
+      "value": 0.58,
+      "needed": 0.49,
+      "ok": true
+    }
+  },
+  "ship": false
+}

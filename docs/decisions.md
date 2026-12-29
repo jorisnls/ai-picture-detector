@@ -382,3 +382,26 @@ The unseen set must stay a final exam, so every choice is made on other data:
 | export and browser parity | pass | D31 and D32 limits, unchanged |
 
 Known limit: we had seen the unseen set's M4 results, and they motivated M9. No M9 choice uses that set.
+
+**Outcome D34–D36 (notebook 09, 67 min on one T4; `results/v2/`): the ship rule fails, the M4 model stays live.**
+
+| check | M4 model (at 0.5) | new model (at 0.82) | needed | |
+|---|---|---|---|---|
+| mean AUC, 2025–26 generators | 0.601 | **0.818** | 0.70 | pass |
+| DOCCI real photos kept | 0.694 | **0.893** | 0.85 | pass |
+| RAISE real photos kept | 0.745 | **0.967** | 0.80 | pass |
+| GenImage test AUC | 0.980 | 0.980 | 0.95 | pass |
+| heatmap pointing game | 0.785 | **0.580** | 0.60 | **fail** |
+| heatmap above its random backbone | 0.495 | 0.490 | below the model's | pass |
+
+- **Choices made on the way:** the variant *without* degradation won on the dev generators (0.896 vs. 0.884, just outside
+  the 0.01 tie rule), so D35's degradation is not in the final model. Threshold from validation reals: 82 %.
+- **Detection improved a lot.** Share of 2025–26 fakes caught (mean per generator): M4 model 48 %, new model 57 % at 0.82 and
+  71 % at 0.5. At 0.5 it keeps 78 % of DOCCI and 92 % of RAISE. Still weak: recraft-v3 (AUC 0.53), flux.2-klein (0.63),
+  and dalle2 got worse (0.71 → 0.60).
+- **The heatmap got worse.** 0.58 on 200 images has a 95 % margin of about ±0.07, so the miss against 0.60 alone could be
+  chance. The drop from 0.785 is not. Its inside/outside contrast (0.71) is also below that of a random backbone (0.88);
+  the M4 model's was above (1.02 vs. 0.87). Cause not tested.
+- **File format:** at 0.82 the new model catches 46 % of JPEG fakes and 64 % of PNG fakes in the unseen set (81 % vs. 84 % on
+  validation). Generators differ between formats, so this doesn't prove a compression shortcut, but doesn't rule it out.
+- The limit was not changed after seeing the result.

@@ -42,7 +42,7 @@ Goal: a detector that is honest about what it can do — measured per generator,
 
 ## M9 — Better model (D27, D34–D36) — before M7 and M8
 - [x] Training data: OpenFake `core/train` slice (newer generators, LAION + Pexels photos) → 35,932 images, 65 generators, half real, 0 generators or images shared with the test sets (`results/v2/openfake_train_summary.json`; notebook `jorisnls/aipd-08-prepare-openfake`)
-- [ ] Retrain with choices made on dev generators only, score once on the unseen set, apply the ship rule (notebook `jorisnls/aipd-09-train-v2`)
+- [x] Retrain with choices made on dev generators only, score once on the unseen set, apply the ship rule (notebook `jorisnls/aipd-09-train-v2`) → **not shipped**: AUC on 2025–26 generators 0.60 → 0.82 and fewer false alarms, but the heatmap check failed (0.58, needed 0.60)
 - [ ] If it passes: export, browser parity, new threshold and page text, deploy (notebook `jorisnls/aipd-10-export-v2`)
 
 ## M7 — Robustness & attacks (security part)

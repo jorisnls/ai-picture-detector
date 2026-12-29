@@ -1,0 +1,160 @@
+{
+  "name": "resnet50_v2/val",
+  "created": "2026-12-29T17:19:45+00:00",
+  "git_commit": "62ff49f48b107ba2c97f5bc4594064bf6e9d4b07",
+  "git_dirty": false,
+  "protocol": "val_by_format",
+  "model": "resnet50",
+  "pretrained": "IMAGENET1K_V2",
+  "train_data": [
+    "genimage",
+    "openfake core/train"
+  ],
+  "epochs": 3,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 0,
+  "variant": "plain",
+  "dev_auc": {
+    "plain": 0.8963116899243072,
+    "degraded": 0.883669533474316
+  },
+  "n_train": 57536,
+  "max_false_alarms": 0.05,
+  "threshold": 0.82,
+  "overall": {
+    "n": 6394,
+    "n_fake": 3198,
+    "accuracy": 0.9003753518923991,
+    "roc_auc": 0.9745522565339256,
+    "fake_recall": 0.8308317698561601,
+    "real_recall": 0.9699624530663329,
+    "ece": 0.016148792420135782
+  },
+  "per_generator": {
+    "fake:JPEG": {
+      "n": 621,
+      "n_fake": 621,
+      "accuracy": 0.8099838969404187,
+      "roc_auc": null,
+      "fake_recall": 0.8099838969404187,
+      "real_recall": null,
+      "ece": 0.11671062435419555
+    },
+    "fake:PNG": {
+      "n": 2511,
+      "n_fake": 2511,
+      "accuracy": 0.8387096774193549,
+      "roc_auc": null,
+      "fake_recall": 0.8387096774193549,
+      "real_recall": null,
+      "ece": 0.09891893022940988
+    },
+    "fake:WEBP": {
+      "n": 66,
+      "n_fake": 66,
+      "accuracy": 0.7272727272727273,
+      "roc_auc": null,
+      "fake_recall": 0.7272727272727273,
+      "real_recall": null,
+      "ece": 0.20866698464802044
+    },
+    "imagenet:JPEG": {
+      "n": 1400,
+      "n_fake": 0,
+      "accuracy": 0.9871428571428571,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.9871428571428571,
+      "ece": 0.08583683976288335
+    },
+    "laion:JPEG": {
+      "n": 880,
+      "n_fake": 0,
+      "accuracy": 0.9534090909090909,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.9534090909090909,
+      "ece": 0.14713232049726238
+    },
+    "laion:PNG": {
+      "n": 7,
+      "n_fake": 0,
+      "accuracy": 1.0,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 1.0,
+      "ece": 0.13399771873706154
+    },
+    "laion:WEBP": {
+      "n": 11,
+      "n_fake": 0,
+      "accuracy": 0.7272727272727273,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.7272727272727273,
+      "ece": 0.28285993473069865
+    },
+    "pexels:JPEG": {
+      "n": 898,
+      "n_fake": 0,
+      "accuracy": 0.9621380846325167,
+      "roc_auc": null,
+      "fake_recall": null,
+      "real_recall": 0.9621380846325167,
+      "ece": 0.1415603284798694
+    }
+  },
+  "reliability": {
+    "edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "count": [
+      2415,
+      311,
+      191,
+      161,
+      111,
+      106,
+      146,
+      163,
+      233,
+      2557
+    ],
+    "mean_prob": [
+      0.019755617439673585,
+      0.14458718167623907,
+      0.24849442692951382,
+      0.34718399351428014,
+      0.4439858225014833,
+      0.5458284273462476,
+      0.6479812231782365,
+      0.7526555598879153,
+      0.8507982093377174,
+      0.987674641432033
+    ],
+    "frac_fake": [
+      0.02981366459627329,
+      0.1157556270096463,
+      0.24083769633507854,
+      0.36024844720496896,
+      0.3333333333333333,
+      0.5660377358490566,
+      0.5684931506849316,
+      0.7300613496932515,
+      0.8326180257510729,
+      0.9749706687524443
+    ]
+  }
+}
