@@ -1,3 +1,5 @@
+import numpy as np
+
 from ml.eval import plots
 from ml.eval.metrics import evaluate, write_metrics
 from ml.eval.protocol import cross_generator, run_logo
@@ -72,3 +74,22 @@ def test_unseen_plot(tmp_path):
         files.append(str(path))
     written = plots.main([*files, "--out", str(tmp_path / "p")])
     assert [p.name for p in written] == ["unseen.png"]
+
+
+def test_robustness_and_attack_plots(tmp_path):
+    pools = ["genimage"] * 4 + ["openfake"] * 4
+    conditions = {c: evaluate(LABELS, [0.3, 0.7] * 4, pools) for c in ("untouched", "JPEG 75")}
+    write_metrics({"threshold": 0.5, "conditions": conditions}, tmp_path / "r.json", "r",
+                  protocol="robustness")  # fmt: skip
+    one = {"fake_missed": 0.5, "real_accused": 0.2}
+    attacks = {a: {"1": one, "2": one} for a in plots.ATTACK_NAMES}
+    write_metrics({"eps": [1, 2], "attacks": attacks}, tmp_path / "a.json", "a", protocol="attack")
+    files = [str(tmp_path / "r.json"), str(tmp_path / "a.json")]
+    written = plots.main([*files, "--out", str(tmp_path / "p")])
+    assert [p.name for p in written] == ["robustness.png", "attack.png"]
+
+
+def test_attack_examples_plot(tmp_path):
+    img = np.full((256, 256, 3), 100, np.uint8)
+    plots.attack_examples([(img, img + 4, 0.9, 0.1, 1)], 4, tmp_path / "e.png")
+    assert (tmp_path / "e.png").stat().st_size > 1000

@@ -1,0 +1,22 @@
+{
+  "id": "jorisnls/aipd-11-robustness",
+  "title": "aipd-11-robustness",
+  "code_file": "11_robustness.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "yangsangtai/tiny-genimage",
+    "erengencturk/synthbuster",
+    "ngovanphuong2604/synthbuster-real-raise-part"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jorisnls/aipd-01-prepare-data",
+    "jorisnls/aipd-02-resnet-baseline",
+    "jorisnls/aipd-04-prepare-unseen",
+    "jorisnls/aipd-09-train-v2"
+  ]
+}

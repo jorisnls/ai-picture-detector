@@ -143,3 +143,13 @@ def test_pooled_reals_score_each_fake_generator_against_its_own_pool():
     assert m["r1"]["n"] == 2 and m["r1"]["real_recall"] == 1.0 and m["r1"]["roc_auc"] is None
     # without pools: behaviour unchanged (one-class groups)
     assert evaluate(labels, probs, gens)["per_generator"]["x"]["roc_auc"] is None
+
+
+def test_attack_success_counts_only_images_that_were_right_before():
+    from ml.eval.metrics import attack_success
+
+    labels = [1, 1, 1, 0, 0]
+    clean = [0.9, 0.95, 0.3, 0.1, 0.9]  # third fake and second real were wrong already
+    s = attack_success(labels, clean, [0.6, 0.2, 0.1, 0.85, 0.1], threshold=0.8)
+    assert s == {"n_fake": 2, "fake_missed": 1.0, "fake_leans_real": 0.5,
+                 "n_real": 1, "real_accused": 1.0}  # fmt: skip

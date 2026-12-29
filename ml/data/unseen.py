@@ -95,11 +95,18 @@ def evenly_spaced(items: list, n: int | None) -> list:
 
 def _openfake_shards(split: str = "test", n: int | None = None, revision: str | None = None):
     """Yield local paths of OpenFake core/<split> parquet shards, one at a time (deleted after)."""
-    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub import HfApi
 
     files = HfApi().list_repo_files(OPENFAKE_REPO, repo_type="dataset", revision=revision)
     names = [f for f in files if f.startswith(f"core/{split}-") and f.endswith(".parquet")]
-    for name in evenly_spaced(sorted(names), n):
+    yield from download_shards(evenly_spaced(sorted(names), n), revision)
+
+
+def download_shards(names: list[str], revision: str | None = None):
+    """Yield the local path of each named shard; the file is deleted when the next is asked for."""
+    from huggingface_hub import hf_hub_download
+
+    for name in names:
         print(f"  {name}", flush=True)
         path = Path(hf_hub_download(OPENFAKE_REPO, name, repo_type="dataset", revision=revision))
         yield path
@@ -135,9 +142,7 @@ def collect_openfake(
                 label = REAL if row["label"] == "real" else FAKE
                 data, source = images[i]["bytes"], f"{OPENFAKE_REPO}/{shard.name}#{g}:{i}"
                 try:
-                    r = _with_path(
-                        _record(data, label, row["model"], source), "openfake", folder
-                    )
+                    r = _with_path(_record(data, label, row["model"], source), "openfake", folder)
                     with Image.open(io.BytesIO(data)) as img:
                         jpg = preprocess(img)
                 except BROKEN:
@@ -177,6 +182,7 @@ def build(synthbuster, raise_dir, out, openfake=True, per_generator=500, n_real=
     print(f"synthbuster + raise: {len(records)} images, {len(broken)} unreadable", flush=True)
     dropped = {}
     if openfake:
+
         def rule(row, counts, seen):
             return wanted(row, counts, seen, per_generator, n_real)
 

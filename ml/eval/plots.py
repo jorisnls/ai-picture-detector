@@ -8,6 +8,8 @@ python -m ml.eval.plots results/a.json [results/b.json ...] --out results/plots
 - >= 2 logo_summary.json files      -> logo_compare.png (held-out accuracy, one series per model)
 - cross_generator_summary.json      -> cross_<name>.png (train-on-A / test-on-B heatmap)
 - protocol=unseen metrics JSONs     -> unseen.png (fakes caught per generator, reals let through)
+- protocol=robustness JSON          -> robustness.png (everyday damage, per image source)
+- protocol=attack JSON              -> attack.png (verdicts flipped vs. size of the change)
 """
 
 import argparse
@@ -217,6 +219,106 @@ def unseen(runs: list[dict], path: Path) -> None:
     _finish(fig, ax, title, path, True)
 
 
+POOL_NAMES = {
+    "genimage": "GenImage (2022–23)",
+    "synthbuster": "Synthbuster (2022–23)",
+    "openfake": "OpenFake (2025–26)",
+}
+ATTACK_NAMES = {
+    "pgd": "20 steps, knows the app",
+    "pgd_ignoring_jpeg": "20 steps, ignores the JPEG step",
+    "fgsm": "1 step, knows the app",
+    "pgd_other_model": "20 steps, on another model",
+    "noise": "random noise (control)",
+}
+
+
+def _panels(n: int, figsize):
+    fig, axes = plt.subplots(1, n, figsize=figsize, dpi=150, sharey=True)
+    fig.patch.set_facecolor(SURFACE)
+    for ax in axes:
+        ax.set_facecolor(SURFACE)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(AXIS)
+        ax.tick_params(colors=INK_2, length=0, labelsize=9)
+        ax.set_axisbelow(True)
+    return fig, axes
+
+
+def _finish_panels(fig, axes, title, path, ncol):
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.suptitle(title, x=0.01, y=0.985, ha="left", color=INK, fontsize=11)
+    rows = -(-len(names) // ncol)
+    h = fig.get_figheight()
+    fig.legend(handles, names, frameon=False, fontsize=9, labelcolor=INK_2, loc="upper left",
+               bbox_to_anchor=(0.005, 1 - 0.3 / h), ncol=ncol)  # fmt: skip
+    fig.tight_layout(rect=(0, 0, 1, 1 - (0.35 + 0.22 * rows) / h))
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def robustness(run: dict, path: Path) -> None:
+    """Dot plot: one row per condition, one dot per image source."""
+    names = list(run["conditions"])
+    pools = [p for p in POOL_NAMES if p in run["conditions"][names[0]]["per_generator"]]
+    fig, axes = _panels(2, (9.5, 5.2))
+    for ax, key, title in zip(axes, ("fake_recall", "real_recall"),
+                              ("AI images caught", "real photos kept"), strict=True):  # fmt: skip
+        for i, p in enumerate(pools):
+            xs = [run["conditions"][c]["per_generator"][p][key] for c in names]
+            ax.axvline(xs[0], color=SERIES[i], linewidth=1, alpha=0.35)  # untouched
+            ys = [y + (i - (len(pools) - 1) / 2) * 0.2 for y in range(len(names))]
+            ax.scatter(xs, ys, s=42, color=SERIES[i], edgecolor=SURFACE, linewidth=1,
+                       label=POOL_NAMES[p], zorder=3)  # fmt: skip
+        ax.set_yticks(range(len(names)), names)
+        ax.set_xlim(0, 1.02)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0 %", "25 %", "50 %", "75 %", "100 %"])
+        ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.set_title(title, loc="left", color=INK_2, fontsize=10)
+    axes[0].invert_yaxis()
+    title = f"Everyday damage (line at {run['threshold']:.0%}; thin lines: untouched)"
+    _finish_panels(fig, axes, title, path, 3)
+
+
+def attack(run: dict, path: Path) -> None:
+    eps = run["eps"]
+    fig, axes = _panels(2, (9.5, 4.6))
+    for ax, key, title in zip(axes, ("fake_missed", "real_accused"),
+                              ("AI images that then pass", "real photos that then get accused"),
+                              strict=True):  # fmt: skip
+        for i, (name, label) in enumerate(ATTACK_NAMES.items()):
+            ys = [run["attacks"][name][str(e)][key] for e in eps]
+            ax.plot(range(len(eps)), ys, color=SERIES[i], linewidth=2, marker="o", markersize=6,
+                    markeredgecolor=SURFACE, label=label, clip_on=False)  # fmt: skip
+        ax.set_xticks(range(len(eps)), eps)
+        ax.set_ylim(0, 1.02)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0 %", "25 %", "50 %", "75 %", "100 %"])
+        ax.yaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.set_xlabel("largest change per pixel (of 255 levels)", color=INK_2, fontsize=9)
+        ax.set_title(title, loc="left", color=INK_2, fontsize=10)
+    _finish_panels(fig, axes, "Attacks: share of correct verdicts flipped", path, 3)
+
+
+def attack_examples(items: list[tuple], eps: int, path: Path) -> None:
+    """items: (before, after, p before, p after, label), images (256, 256, 3) uint8."""
+    fig, axes = plt.subplots(len(items), 3, figsize=(7, 2.5 * len(items)), dpi=150, squeeze=False)
+    fig.patch.set_facecolor(SURFACE)
+    for row, (before, after, p0, p1, label) in zip(axes, items, strict=True):
+        change = (after.astype(float) - before) / (2 * eps) + 0.5  # grey = unchanged
+        kind = "AI image" if label else "real photo"
+        titles = (f"{kind}: {p0:.0%}", "the change, magnified", f"attacked: {p1:.0%}")
+        for ax, im, t in zip(row, (before, change.clip(0, 1), after), titles, strict=True):
+            ax.imshow(im)
+            ax.set_title(t, loc="left", color=INK_2, fontsize=9)
+            ax.set_axis_off()
+    fig.suptitle(f"p(AI-generated) before and after; no pixel moves by more than {eps} of 255",
+                 x=0.02, ha="left", color=INK, fontsize=10)  # fmt: skip
+    fig.tight_layout(rect=(0, 0, 1, 0.98))
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main(argv=None) -> list[Path]:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", type=Path, nargs="+")
@@ -247,6 +349,9 @@ def main(argv=None) -> list[Path]:
         written.append(args.out / "unseen.png")
         unseen(unseen_runs, written[-1])
     for d in docs:
+        if d.get("protocol") in ("robustness", "attack"):
+            written.append(args.out / f"{d['protocol']}.png")
+            {"robustness": robustness, "attack": attack}[d["protocol"]](d, written[-1])
         if "matrix" in d:
             written.append(args.out / f"cross_{d['name'].split('/')[0]}.png")
             cross_generator(d, written[-1])

@@ -13,8 +13,8 @@ JPEG_QUALITY = 95
 SUBSAMPLING = 2  # 4:2:0
 
 
-def preprocess(img: Image.Image) -> bytes:
-    """Resize short side to SIZE, center-crop SIZE x SIZE, encode as JPEG without metadata."""
+def crop(img: Image.Image) -> Image.Image:
+    """Short side to SIZE, center crop SIZE x SIZE: the pixels before the JPEG step."""
     img = img.convert("RGB")
     w, h = img.size
     scale = SIZE / min(w, h)
@@ -26,6 +26,11 @@ def preprocess(img: Image.Image) -> bytes:
     # A fresh image drops EXIF, ICC profile and any other info carried over from the source.
     clean = Image.new("RGB", img.size)
     clean.paste(img)
+    return clean
+
+
+def preprocess(img: Image.Image) -> bytes:
+    """Resize short side to SIZE, center-crop SIZE x SIZE, encode as JPEG without metadata."""
     buf = io.BytesIO()
-    clean.save(buf, format="JPEG", quality=JPEG_QUALITY, subsampling=SUBSAMPLING)
+    crop(img).save(buf, format="JPEG", quality=JPEG_QUALITY, subsampling=SUBSAMPLING)
     return buf.getvalue()

@@ -422,3 +422,29 @@ download); showing the weak map with a warning.
 **Outcome D37.** Export (notebook 10, D31 limits): fp32 passes, AUC and accuracy identical to PyTorch on 7,000 test images,
 max |Δlogit| 6.8e-5; int8 fails again (AUC −0.0075, accuracy −0.023), so the 94 MB file ships. Browser parity (D32), 20
 fixtures, headless Chrome 159: max |Δp| < 0.0001, 0 verdict flips. `results/v2/export/export_resnet50.json`.
+
+## D38 — M7 everyday damage: applied to the originals, simulated, measured only (`ml/data/perturb.py`, `ml/data/originals.py`)
+Fixed before the run. The question: does the live model's verdict survive what normally happens to a picture online?
+- **Damage hits the original file,** then the app's preprocessing runs, because that is the order in real life. Our prepared
+  256 px files are the wrong starting point.
+- **Sample (seed 0):** 100 fakes and 100 reals per GenImage test subset; 40 fakes per Synthbuster generator + 300 RAISE; up
+  to 40 fakes per OpenFake test generator + up to 500 DOCCI. OpenFake originals were not kept, so they are fetched again
+  from every 4th shard and must match the manifest's SHA-256.
+- **Conditions:** JPEG 95/85/75/50/30; shrunk to 75/50/25 %; simulated screenshot (fitted into 1440 × 900, bilinear, PNG);
+  simulated upload (long side ≤ 1080 px, JPEG 75); screenshot, then upload.
+- **Check:** untouched originals must reproduce the predictions of notebook 09 (max |Δp| ≤ 0.01), else the run stops.
+- Reported per image source at the 82 % line. No retraining and no new threshold: these are test images.
+Rejected: recording real screenshots and uploads (not repeatable, platforms change their settings).
+
+## D39 — M7 attacks: small invisible changes, in both directions (`ml/models/attack.py`)
+Fixed before the run. The model file is public (it runs in the visitor's browser), so the honest assumption is an attacker who
+knows everything. Two goals: a fake that passes, and a real photo that gets accused (the mistake the owner wants least).
+- **Setting:** 500 fakes + 500 reals from D38's sample, as 256 × 256 PNGs, which the app doesn't resize. Largest change per
+  pixel 1, 2, 4 or 8 of 255 levels. Results are rounded to real pixels and scored through the real preprocessing.
+- **Attacks:** random ± noise (control), FGSM (1 step), PGD (20 steps) ignoring the JPEG step, PGD that runs the real JPEG
+  step and passes the gradient straight through it, and that same PGD computed on the old M3 model.
+- **Success** counts only images that were right before: fakes pushed below 82 % (also: below 50 %), reals pushed to 82 % or more.
+- **Does it last:** PGD images at 4/255 are saved again as JPEG 75, or shrunk to 50 %, next to unattacked images treated the same.
+- **Limits:** changes are made at 256 px, not hidden in a full-size photo. The M3 model shares the architecture and part of the
+  training data with the live one, so "without our model" is a pessimistic estimate.
+Rejected: adversarial training as a defence (a new model, new export, new ship rule: a milestone of its own).

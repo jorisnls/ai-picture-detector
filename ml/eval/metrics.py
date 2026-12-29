@@ -103,6 +103,22 @@ def evaluate(
     }
 
 
+def attack_success(labels, clean, attacked, threshold: float = THRESHOLD) -> dict:
+    """How often an attack flips the verdict, counted only on images that were right before it
+    (D39). Fakes: pushed below the threshold (and below 0.5). Reals: pushed to it or above."""
+    labels, clean = _check(labels, clean)
+    _, attacked = _check(labels, attacked)
+    fake = (labels == 1) & (clean >= threshold)
+    real = (labels == 0) & (clean < threshold)
+    return {
+        "n_fake": int(fake.sum()),
+        "fake_missed": float((attacked[fake] < threshold).mean()) if fake.any() else None,
+        "fake_leans_real": float((attacked[fake] < 0.5).mean()) if fake.any() else None,
+        "n_real": int(real.sum()),
+        "real_accused": float((attacked[real] >= threshold).mean()) if real.any() else None,
+    }
+
+
 def threshold_for_false_alarms(real_probs: dict[str, Sequence[float]], max_rate: float) -> float:
     """Smallest whole-percent threshold >= 0.5 at which every group of real photos has at most
     `max_rate` of its images called fake (D36). Pass validation reals only, never test reals."""
