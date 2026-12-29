@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI Image Detector</title>
-    <meta name="description" content="Drop an image to get the probability that it is AI-generated and a map of where the model looked. Runs entirely in your browser; measured limits included." />
+    <meta name="description" content="Drop an image to get the probability that it is AI-generated. Runs entirely in your browser; measured limits included." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' fill='%232A78D6'/%3E%3Crect x='9' y='1' width='6' height='14' fill='%23E34948'/%3E%3C/svg%3E" />
   </head>
   <body>
@@ -36,17 +36,6 @@
           </div>
           <div class="panel">
             <span class="letter" aria-hidden="true">b</span>
-            <div class="frame" id="map-frame">
-              <canvas id="map" width="224" height="224" hidden aria-label="Activation map over the crop"></canvas>
-              <span class="empty" id="map-empty">The map appears here.</span>
-            </div>
-            <p class="legend" aria-hidden="true">
-              <span><i class="key fake"></i>pushed towards AI-generated</span>
-              <span><i class="key real"></i>towards real</span>
-            </p>
-          </div>
-          <div class="panel panel-c">
-            <span class="letter" aria-hidden="true">c</span>
             <div class="readout" aria-live="polite">
               <span class="pct" id="pct" data-idle>–</span>
               <span class="verdict" id="verdict">No image yet</span>
@@ -65,7 +54,7 @@
           <button type="button" id="again" class="btn primary">Choose an image</button>
           <a class="btn" href="#method">Read the method</a>
           <details class="table-view">
-            <summary>Panel c as a table</summary>
+            <summary>Panel b as a table</summary>
             <div id="table"></div>
           </details>
         </div>
@@ -73,16 +62,16 @@
 
       <section id="limits" class="section" aria-labelledby="limits-title">
         <h2 id="limits-title">How far to trust it</h2>
-        <p class="lede">Every number below comes from the project's evaluation runs, with the file it was read from. The short version: good on the generators it was trained on, close to guessing on the newest ones, and it flags a fair share of real photos.</p>
+        <p class="lede">Every number below comes from the project's evaluation runs, with the file it was read from. The short version: good on the kinds of images it was trained on, but it misses many images from the newest generators and still flags some real photos.</p>
         <div class="limits" id="limits-body"></div>
       </section>
 
       <section id="method" class="section" aria-labelledby="method-title">
         <h2 id="method-title">Method</h2>
         <ol class="steps">
-          <li><b>Your image is prepared exactly like the training images.</b> Short side scaled to 256 px, centre crop, re-saved as JPEG at quality 95, then the centre 224 × 224 px (panel a). Real and AI images got this identical treatment in training, so the model can't tell them apart by file format or size.</li>
-          <li><b>A ResNet-50 scores it.</b> Fine-tuned on <span data-ev="data.train"></span> images from GenImage: real ImageNet photos and fakes from 7 generators (ADM, BigGAN, GLIDE, Midjourney, Stable Diffusion 1.5, VQDM, Wukong). The output is p(AI-generated); 50 % is the line between the two verdicts.</li>
-          <li><b>The map comes from the same pass.</b> The model's last layer applied to each of its 7 × 7 image regions (class activation map). The regions' average is exactly the score, so the map is a true breakdown of it. In a test where a fake patch was pasted into a real photo, the map's hottest spot landed on the patch <span data-ev="heatmap.pointing_game"></span> of the time (chance: <span data-ev="heatmap.random_baseline"></span>).</li>
+          <li><b>Your image is prepared exactly like the training images.</b> Short side scaled to 256 px, centre crop, re-saved as JPEG at quality 95, then the centre 224 × 224 px (panel a). Real and AI images got this identical treatment in training, so file format and size don't give the answer away. Traces of earlier compression can remain.</li>
+          <li><b>A ResNet-50 scores it.</b> Fine-tuned on <span data-ev="data.train"></span> images, half of them real. GenImage supplies ImageNet photos and fakes from 7 generators of 2022–23; <a href="https://huggingface.co/datasets/ComplexDataLab/OpenFake">OpenFake</a> (CC BY-NC 4.0) adds web and stock photos and fakes from <span data-ev="data.openfake_generators"></span> mostly newer generators. The output is p(AI-generated).</li>
+          <li><b>It says "AI-generated" only from <span data-ev="threshold"></span>.</b> Wrongly accusing a real photo is the worse mistake, so the line was set where at most 5 % of real validation photos from each source are flagged. Between 50 % and that line the verdict is "Unclear"; below 50 % it leans real.</li>
           <li><b>Nothing leaves your browser.</b> The model (<span data-ev="export.size_mb"></span>) runs locally with ONNX Runtime Web. No upload, no analytics, no cookies.</li>
         </ol>
         <p>Decisions, data and every experiment: <a href="https://github.com/jorisnls/ai-picture-detector">github.com/jorisnls/ai-picture-detector</a> (see <code>docs/decisions.md</code>).</p>

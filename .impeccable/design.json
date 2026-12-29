@@ -58,7 +58,7 @@
   "typographyMeta": {
    "display": {
     "displayName": "Display",
-    "purpose": "The score numeral in panel c."
+    "purpose": "The score numeral in panel b."
    },
    "headline": {
     "displayName": "Headline",
@@ -172,9 +172,9 @@
  ],
  "narrative": {
   "northStar": "The Journal Figure",
-  "overview": "Every analysis is typeset as Figure 1 of a paper: panel **a** is the crop the model saw, **b** its activation map, **c**\nthis score placed on the measured distribution of test scores, and a serif caption states the result and its limits\nin the same breath. The page refuses the category default of a big red percentage, a toggle and a yellow disclaimer\nbox. Below the figure, the limits are reported like a results section: each claim with its number and the results file\nit came from.\n\nThe world is print-plain: white page, near-black ink, hairline rules, no card chrome, no shadows on content. Colour is\ndata, never decoration.",
+  "overview": "Every analysis is typeset as Figure 1 of a paper: panel **a** is the crop the model saw, **b**\nthis score placed on the measured distribution of test scores, and a serif caption states the result and its limits\nin the same breath. The page refuses the category default of a big red percentage, a toggle and a yellow disclaimer\nbox. Below the figure, the limits are reported like a results section: each claim with its number and the results file\nit came from.\n\nThe world is print-plain: white page, near-black ink, hairline rules, no card chrome, no shadows on content. Colour is\ndata, never decoration.",
   "keyCharacteristics": [
-   "Bold lowercase panel letters (a, b, c) hung outside the panel edge on wide screens.",
+   "Bold lowercase panel letters (a, b) hung outside the panel edge on wide screens.",
    "One serif voice, reserved for the figure caption; everything else is sans with tabular numerals.",
    "Red and blue appear only where they encode \"towards AI-generated\" and \"towards real\".",
    "Every number on the page traces to a file in `results/`, printed under it in monospace."
@@ -192,10 +192,10 @@
    }
   ],
   "dos": [
-   "**Do** set every result as a figure: panels a/b/c plus one caption that says what the number means and how far to trust it.",
+   "**Do** set every result as a figure: panels a/b plus one caption that says what the number means and how far to trust it.",
    "**Do** print the results file under every measured claim (mono 12px, secondary ink).",
    "**Do** keep numerals tabular (`font-variant-numeric: tabular-nums`).",
-   "**Do** give heatmap meaning in text too (caption sentence and `aria-label`)."
+   "**Do** give chart meaning in text too (caption sentence, table view and `aria-label`)."
   ],
   "donts": [
    "**Don't** use red (#e34948) or blue (#2a78d6) for anything but the two data meanings.",

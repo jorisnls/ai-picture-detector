@@ -13,10 +13,12 @@ def test_histogram_splits_bins_into_real_and_fake():
 
 def test_collect_reads_the_committed_results():
     e = evidence.collect(ROOT / "results")
-    assert e["test"]["n"] == 7000 and e["test"]["accuracy"] == 0.929
+    assert e["test"]["n"] == 7000 and e["test"]["accuracy"] == 0.91
     assert sum(e["histogram"]["real"]) + sum(e["histogram"]["fake"]) == 7000
     assert set(e["unseen"]["pools"]) == {"synthbuster", "openfake"}
-    assert e["heatmap"]["pointing_game"] == 0.785
+    assert e["threshold"] == 0.82 and e["export"]["shipped"]
+    assert e["unseen"]["pools"]["openfake"]["mean_auc"] == 0.818
+    assert e["heatmap"]["pointing_game"] == 0.58
     assert all(Path(ROOT / p).exists() for p in e["sources"].values())
 
 

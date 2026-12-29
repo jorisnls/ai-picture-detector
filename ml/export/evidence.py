@@ -11,13 +11,13 @@ import argparse
 import json
 from pathlib import Path
 
-MODEL = "resnet50_controlled"
+MODEL = "resnet50_v2"
 FILES = {
-    "test": f"resnet50/{MODEL}__test_controlled.json",
-    "unseen": f"unseen/unseen_{MODEL}.json",
-    "explain": f"explain/explain_{MODEL}.json",
-    "export": "export/export_resnet50.json",  # optional until the export notebook has run
-    "data": "data_summary.json",
+    "test": f"v2/test_{MODEL}.json",
+    "unseen": f"v2/unseen_{MODEL}.json",
+    "explain": f"v2/explain/explain_{MODEL}.json",
+    "export": "v2/export/export_resnet50.json",  # optional until the export notebook has run
+    "data": "v2/openfake_train_summary.json",
 }
 REAL_GROUPS = {"docci": "DOCCI (varied photos, 2023)", "raise": "RAISE (camera RAW photos)"}
 
@@ -56,6 +56,7 @@ def collect(results: Path) -> dict:
         aucs = [gens[g]["roc_auc"] for g in fakes]
         unseen_pools[pool] = {
             "mean_auc": _r(sum(aucs) / len(aucs)),
+            "mean_fake_recall": _r(sum(gens[g]["fake_recall"] for g in fakes) / len(fakes)),
             "generators": [
                 {"name": g, "auc": _r(v["roc_auc"]), "fake_recall": _r(v["fake_recall"])}
                 for g, v in sorted(((g, gens[g]) for g in fakes), key=lambda x: -x[1]["roc_auc"])
@@ -64,9 +65,10 @@ def collect(results: Path) -> dict:
     s = explain["splice"]
     return {
         "model": MODEL,
+        "threshold": test["threshold"],  # at or above: "Leans AI-generated" (D36)
         "data": {
-            split: sum(c["real"] + c["fake"] for c in data["counts"][split].values())
-            for split in ("train", "val", "test")
+            "train": test["n_train"],
+            "openfake_generators": sum("fake" in c for c in data["counts"]["train"].values()),
         },
         "sources": {k: f"results/{FILES[k]}" for k in FILES if _load(results, k) is not None},
         "test": {
@@ -89,7 +91,6 @@ def collect(results: Path) -> dict:
         },
         "heatmap": {
             "pointing_game": _r(s["pointing_game"]["one_pass"]),
-            "random_baseline": _r(s["random_baseline"]),
             "random_backbone": _r(s["pointing_game"]["random_backbone"]),
             "n": s["n"],
         },

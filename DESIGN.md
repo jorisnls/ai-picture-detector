@@ -92,7 +92,7 @@ components:
 ## Overview
 **Creative North Star: "The Journal Figure"**
 
-Every analysis is typeset as Figure 1 of a paper: panel **a** is the crop the model saw, **b** its activation map, **c**
+Every analysis is typeset as Figure 1 of a paper: panel **a** is the crop the model saw, **b**
 this score placed on the measured distribution of test scores, and a serif caption states the result and its limits
 in the same breath. The page refuses the category default of a big red percentage, a toggle and a yellow disclaimer
 box. Below the figure, the limits are reported like a results section: each claim with its number and the results file
@@ -102,7 +102,7 @@ The world is print-plain: white page, near-black ink, hairline rules, no card ch
 data, never decoration.
 
 **Key Characteristics:**
-- Bold lowercase panel letters (a, b, c) hung outside the panel edge on wide screens.
+- Bold lowercase panel letters (a, b) hung outside the panel edge on wide screens.
 - One serif voice, reserved for the figure caption; everything else is sans with tabular numerals.
 - Red and blue appear only where they encode "towards AI-generated" and "towards real".
 - Every number on the page traces to a file in `results/`, printed under it in monospace.
@@ -121,7 +121,7 @@ A monochrome page with exactly two data colours.
 - **Wash** (#fafafa): empty panel grounds; **Hover Wash** (#f2f2f2): secondary button hover.
 
 ### Data
-- **Towards AI-generated** (#e34948) and **Towards real** (#2a78d6): heatmap tint, histogram bars, legend keys. As text they darken to **#c4302f** and **#1f63b8** to reach 4.5:1.
+- **Towards AI-generated** (#e34948) and **Towards real** (#2a78d6): histogram bars, legend keys. As text they darken to **#c4302f** and **#1f63b8** to reach 4.5:1.
 - **Error Ink** (#a3261f): the one error line under the caption.
 
 ### Named Rules
@@ -137,7 +137,7 @@ choice). The craft floor refuses system faces as a display voice, so this is rec
 for new surfaces: a self-hosted face for the numerals is the open upgrade.
 
 ### Hierarchy
-- **Display** (600, 64px, line-height 1, −0.03em, tabular; 52px on phones): the score numeral in panel c.
+- **Display** (600, 64px, line-height 1, −0.03em, tabular; 52px on phones): the score numeral in panel b.
 - **Headline** (600, 36px, 1.1, −0.02em, tabular): the one claim per limits block ("93 % correct").
 - **Title** (650, 24px, −0.01em): section headings. h3 is 16px/650.
 - **Body** (400, 16px/1.55): ledes, method steps, limit text, measure 60–76ch.
@@ -149,11 +149,11 @@ for new surfaces: a self-hosted face for the numerals is the open upgrade.
 **The One Serif Rule.** The serif belongs to the caption. A serif anywhere else turns the figure caption into a style instead of a voice.
 
 ## Layout
-Full-bleed sections with an 80px side gutter (16px on phones). The figure is a three-column grid: two 400px square
-panels and panel c at `minmax(320px, 1fr)`. Below 1360px, a and b stay side by side and c drops beneath; below 720px
-all three stack and the panel letters move from hanging outside the panel to above it. Sections are separated by
+Full-bleed sections with an 80px side gutter (16px on phones). The figure is a two-column grid: a 400px square
+panel and panel b at `minmax(320px, 560px)`. Below 1360px the two share the width equally; below 720px
+they stack and the panel letters move from hanging outside the panel to above it. Sections are separated by
 hairline rules and 56px vertical padding; the limits are an auto-fit grid of 300px-minimum columns with 40px × 56px gaps.
-On phones, the empty map frame collapses to 96px until an image is dropped, and the result scrolls into view after.
+On phones, the result scrolls into view after.
 
 ## Elevation & Depth
 Flat. Content never casts a shadow. The only shadow is the chart tooltip (`0 4px 12px rgba(0, 0, 0, 0.18)`), which
@@ -169,10 +169,10 @@ Square panels with no radius; the drop target is a 1px dashed strong-rule frame.
 **Drop target (panel a).** Wash ground, dashed frame, centred "Drop an image here" (19px/600) with a pick/paste hint;
 the frame darkens on drag-over; a soft light sweep runs while busy (off under reduced motion).
 
-**Readout (panel c).** Display numeral + verdict word in the matching text colour (grey "No image yet" when idle).
+**Readout (panel b).** Display numeral + verdict word in the matching text colour (grey for "Unclear" and, when idle, "No image yet").
 
-**Histogram (panel c).** Inline SVG, log count axis with the axis title on its own row, red/blue bars with 4px rounded
-tops, an ink marker line labelled "this image". Keyboard and hover tooltips; a "Panel c as a table" disclosure carries
+**Histogram (panel b).** Inline SVG, log count axis with the axis title on its own row, red/blue bars with 4px rounded
+tops, an ink marker line labelled "this image", a dashed line at the "AI-generated" threshold. Keyboard and hover tooltips; a "Panel b as a table" disclosure carries
 the same numbers.
 
 **Buttons.** 40px tall, 4px radius, 600 15px sans. Primary: ink fill, white text, #333 on hover. Secondary: white with
@@ -182,10 +182,10 @@ ink border, hover wash. Disabled: strong-rule border, hover-wash fill, #8a8a8a t
 
 ## Do's and Don'ts
 ### Do:
-- **Do** set every result as a figure: panels a/b/c plus one caption that says what the number means and how far to trust it.
+- **Do** set every result as a figure: panels a/b plus one caption that says what the number means and how far to trust it.
 - **Do** print the results file under every measured claim (mono 12px, secondary ink).
 - **Do** keep numerals tabular (`font-variant-numeric: tabular-nums`).
-- **Do** give heatmap meaning in text too (caption sentence and `aria-label`).
+- **Do** give chart meaning in text too (caption sentence, table view and `aria-label`).
 
 ### Don't:
 - **Don't** use red (#e34948) or blue (#2a78d6) for anything but the two data meanings.

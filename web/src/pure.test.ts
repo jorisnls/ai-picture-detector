@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { overlay, redShare, upsample } from "./heatmap";
 import { CROP, centerCrop, pyRound, resizeDims, toTensor } from "./preprocess";
 import { sigmoid, verdict } from "./verdict";
 
@@ -34,45 +33,13 @@ describe("preprocess math matches ml/data/preprocess.py", () => {
   });
 });
 
-describe("heatmap", () => {
-  it("upsampling a constant map keeps it constant", () => {
-    const m = upsample(new Float32Array(49).fill(2), 7, 224);
-    expect(m.length).toBe(224 * 224);
-    expect(Math.min(...m)).toBeCloseTo(2);
-    expect(Math.max(...m)).toBeCloseTo(2);
-  });
-
-  it("upsampling aligns pixel centers and clamps edges like PIL", () => {
-    const cam = Float32Array.from({ length: 49 }, (_, i) => i % 7); // grows left to right
-    const row = upsample(cam, 7, 224).slice(16 * 224, 17 * 224);
-    // 32 px per cell; cell 0's center lies between pixels 15 and 16
-    expect(row[16]).toBeCloseTo(1 / 64, 6);
-    expect(row[48]).toBeCloseTo(1 + 1 / 64, 6);
-    expect(row[0]).toBe(0); // clamped, not extrapolated
-    expect(row[223]).toBe(6);
-    for (let x = 1; x < 224; x++) expect(row[x]).toBeGreaterThanOrEqual(row[x - 1]);
-  });
-
-  it("overlay tints red for fake, blue for real, none at zero", () => {
-    const photo = new Uint8ClampedArray([100, 100, 100, 255, 100, 100, 100, 255, 100, 100, 100, 255]);
-    const out = overlay(photo, Float32Array.from([1, -1, 0]));
-    expect(out[0]).toBeGreaterThan(out[2]); // red pixel
-    expect(out[6]).toBeGreaterThan(out[4]); // blue pixel
-    expect([...out.slice(8, 12)]).toEqual([100, 100, 100, 255]);
-  });
-
-  it("red share", () => {
-    expect(redShare([1, -1])).toBe(0.5);
-    expect(redShare([0, 0])).toBe(0);
-    expect(redShare([3, -1])).toBe(0.75);
-  });
-});
-
 describe("verdict", () => {
-  it("uses the 0.5 threshold and never shows 0 or 100 %", () => {
-    expect(verdict(0.5).leansFake).toBe(true);
-    expect(verdict(0.49).label).toBe("Leans real");
-    expect(verdict(0.999).percent).toBe(99);
+  it("has three answers and never shows 0 or 100 %", () => {
+    expect(verdict(0.499, 0.82)).toEqual({ percent: 49, label: "Leans real", leans: "real" });
+    expect(verdict(0.5, 0.82)).toEqual({ percent: 50, label: "Unclear", leans: "unclear" });
+    expect(verdict(0.8199, 0.82)).toEqual({ percent: 81, label: "Unclear", leans: "unclear" });
+    expect(verdict(0.82, 0.82)).toEqual({ percent: 82, label: "Leans AI-generated", leans: "fake" });
+    expect(verdict(0.9999).percent).toBe(99);
     expect(verdict(0.0001).percent).toBe(1);
     expect(sigmoid(0)).toBe(0.5);
   });

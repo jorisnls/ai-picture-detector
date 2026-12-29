@@ -405,3 +405,20 @@ Known limit: we had seen the unseen set's M4 results, and they motivated M9. No 
 - **File format:** at 0.82 the new model catches 46 % of JPEG fakes and 64 % of PNG fakes in the unseen set (81 % vs. 84 % on
   validation). Generators differ between formats, so this doesn't prove a compression shortcut, but doesn't rule it out.
 - The limit was not changed after seeing the result.
+
+## D37 — Ship the new model without the heatmap (owner's call, after seeing the results)
+This overrides D36's ship rule, and does so openly: the rule said "keep the current model" because one check failed, the
+heatmap. The owner chose to remove the heatmap and ship the detector.
+- **Why it is defensible:** the failed check guards the map, not the verdict, and the map no longer reaches a visitor. Every
+  check on the verdict passed. Of unfamiliar real photos the M4 model flags 25–31 %, the new one 3–11 %, and false alarms are
+  the mistake the owner wants least.
+- **What it costs:** the page no longer shows *where* an image looks fake. It says why, with the measured numbers.
+- **Unchanged:** the 0.60 limit, the recorded failure, and the D31/D32 limits, which the model still has to pass. For D32 the
+  "no verdict flip" check now covers both lines, 50 % and the threshold.
+- The ONNX file still contains the map output (same export code as M6); the page doesn't read it.
+Rejected: old model for the map plus new model for the verdict (a map that explains a different model's answer, and twice the
+download); showing the weak map with a warning.
+
+**Outcome D37.** Export (notebook 10, D31 limits): fp32 passes, AUC and accuracy identical to PyTorch on 7,000 test images,
+max |Δlogit| 6.8e-5; int8 fails again (AUC −0.0075, accuracy −0.023), so the 94 MB file ships. Browser parity (D32), 20
+fixtures, headless Chrome 159: max |Δp| < 0.0001, 0 verdict flips. `results/v2/export/export_resnet50.json`.

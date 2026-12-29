@@ -114,7 +114,7 @@ code {
 }
 .panels {
   display: grid;
-  grid-template-columns: var(--panel) var(--panel) minmax(320px, 1fr);
+  grid-template-columns: var(--panel) minmax(320px, 560px);
   gap: 40px;
   align-items: start;
 }
@@ -129,8 +129,7 @@ code {
   font-size: 19px;
   font-weight: 700;
 }
-.drop,
-.frame {
+.drop {
   position: relative;
   display: grid;
   place-items: center;
@@ -153,13 +152,9 @@ input:focus-visible + .drop,
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.drop.has-image,
-.frame.has-image {
+.drop.has-image {
   border: 0;
   background: none;
-}
-.frame {
-  border: 1px solid var(--rule);
 }
 canvas {
   display: block;
@@ -183,8 +178,7 @@ canvas {
   margin-top: 6px;
   font-size: 13px;
 }
-.drop.busy::after,
-.frame.busy::after {
+.drop.busy::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -198,10 +192,6 @@ canvas {
   to {
     background-position: 0 0;
   }
-}
-.empty {
-  color: var(--ink-2);
-  font-size: 15px;
 }
 .legend {
   display: flex;
@@ -226,7 +216,7 @@ canvas {
   background: var(--real);
 }
 
-/* panel c */
+/* panel b */
 .readout {
   display: flex;
   align-items: baseline;
@@ -274,6 +264,11 @@ canvas {
 .chart .axis {
   stroke: var(--ink);
   stroke-width: 1;
+}
+.chart .threshold {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
 }
 .chart .tick {
   font: 11px var(--sans);
@@ -476,17 +471,13 @@ th {
   margin: 0;
 }
 
-/* narrower screens: the figure keeps a/b side by side, c below; phones stack all three */
+/* narrower screens: a/b stay side by side; phones stack them */
 @media (max-width: 1360px) {
   :root {
     --gutter: 48px;
   }
   .panels {
     grid-template-columns: 1fr 1fr;
-  }
-  .panel-c {
-    grid-column: 1 / -1;
-    max-width: 640px;
   }
 }
 @media (max-width: 720px) {
@@ -511,18 +502,12 @@ th {
   .pct {
     font-size: 52px;
   }
-  /* stacked, an empty map frame would fill a whole screen before anything is dropped */
-  .frame:not(.has-image) {
-    aspect-ratio: auto;
-    min-height: 96px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .drop.busy::after,
-  .frame.busy::after {
+  .drop.busy::after {
     animation: none;
   }
 }

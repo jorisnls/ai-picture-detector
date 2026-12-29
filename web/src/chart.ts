@@ -1,5 +1,5 @@
 /**
- * Panel c: scores of the GenImage test images (real vs AI-generated per p(fake) bin) as grouped
+ * Panel b: scores of the GenImage test images (real vs AI-generated per p(fake) bin) as grouped
  * bars on a log count axis, plus a marker for the current image. Inline SVG; hover and keyboard
  * focus show the same tooltip, and a table view carries every value (dataviz skill).
  */
@@ -40,7 +40,7 @@ export interface Chart {
   mark: (p: number | null) => void;
 }
 
-export function histogramChart(h: Histogram, tooltip: HTMLElement): Chart {
+export function histogramChart(h: Histogram, threshold: number, tooltip: HTMLElement): Chart {
   const svg = el("svg", {
     viewBox: `0 0 ${W} ${H}`,
     role: "img",
@@ -81,10 +81,11 @@ export function histogramChart(h: Histogram, tooltip: HTMLElement): Chart {
     hit.addEventListener("blur", hide);
   }
   el("line", { x1: M.left, x2: W - M.right, y1: base, y2: base, class: "axis" }, svg);
-  for (const p of [0, 0.5, 1]) {
+  for (const p of [0, 0.5, threshold, 1]) {
     const t = el("text", { x: x(p), y: base + 16, class: "tick", "text-anchor": p === 0 ? "start" : p === 1 ? "end" : "middle" }, svg);
-    t.textContent = `${p * 100} %`;
+    t.textContent = `${Math.round(p * 100)} %`;
   }
+  el("line", { x1: x(threshold), x2: x(threshold), y1: M.top, y2: base, class: "threshold" }, svg);
   const xTitle = el("text", { x: M.left + PW / 2, y: base + 34, class: "tick", "text-anchor": "middle" }, svg);
   xTitle.textContent = "p(AI-generated) given by the model";
 

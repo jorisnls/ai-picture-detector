@@ -1,12 +1,11 @@
 import "./style.css";
 import type { InferenceSession } from "onnxruntime-web/wasm";
 import evidence from "./evidence.json";
-import { calibrationSentence, mapSentence, pct } from "./caption";
+import { calibrationSentence, pct } from "./caption";
 import { histogramChart, histogramTable } from "./chart";
-import { overlay, upsample } from "./heatmap";
-import { GRID, loadModel, predict } from "./model";
-import { CROP, prepare } from "./preprocess";
-import { verdict } from "./verdict";
+import { loadModel, predict } from "./model";
+import { prepare } from "./preprocess";
+import { THRESHOLD, verdict } from "./verdict";
 
 type Evidence = typeof evidence;
 const ev: Evidence = evidence;
@@ -17,9 +16,6 @@ const drop = $<HTMLLabelElement>("drop");
 const dropHint = $("drop-hint");
 const fileInput = $<HTMLInputElement>("file");
 const cropCanvas = $<HTMLCanvasElement>("crop");
-const mapFrame = $("map-frame");
-const mapCanvas = $<HTMLCanvasElement>("map");
-const mapEmpty = $("map-empty");
 const pctEl = $("pct");
 const verdictEl = $("verdict");
 const caption = $("caption");
@@ -38,46 +34,54 @@ const GENIMAGE: Record<string, string> = {
 const POOLS: Record<string, { title: string; text: string }> = {
   synthbuster: {
     title: "Synthbuster, 2022–23 generators",
-    text: "DALL·E 2 and 3, Firefly, Midjourney v5, Stable Diffusion 1.3–XL, GLIDE. Some are related to the training generators.",
+    text: "DALL·E 2 and 3, Firefly, Midjourney v5, Stable Diffusion 1.3–XL, GLIDE. Several of these, or close relatives, were in the training data, so this tests a new source more than new generators.",
   },
   openfake: {
     title: "OpenFake, 2025–26 generators",
-    text: "Flux.2, GPT-image, Midjourney 7, Seedream, Sora 2 and more. None were around when the training data was made.",
+    text: "Flux.2, GPT-image, Midjourney 7, Seedream, Sora 2 and more. None of them were in the training data, though a few have close relatives there.",
   },
 };
 
-// ---------- panel c and the evidence-driven text ----------
+// ---------- panel b and the evidence-driven text ----------
 
-const chart = histogramChart(ev.histogram, $("tooltip"));
+const chart = histogramChart(ev.histogram, THRESHOLD, $("tooltip"));
 $("chart").prepend(chart.svg);
 $("table").append(histogramTable(ev.histogram));
 
 const fmt: Record<string, (v: number) => string> = {
-  "heatmap.pointing_game": pct,
-  "heatmap.random_baseline": pct,
+  threshold: pct,
   "export.size_mb": (v) => `${Math.round(v)} MB`,
+  "data.openfake_generators": String,
   "data.train": (v) => v.toLocaleString("en"),
 };
 for (const node of document.querySelectorAll<HTMLElement>("[data-ev]")) {
   const key = node.dataset.ev!;
   const value = key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | null)?.[k], ev);
-  node.textContent = typeof value === "number" ? fmt[key](value) : "about 25 MB";
+  node.textContent = typeof value === "number" ? fmt[key](value) : "–";
 }
 
+const LINE = pct(THRESHOLD);
+const NEW = ev.unseen.pools.openfake;
 const PANEL_TEXT =
-  "<b>a</b>, The 224 × 224 px crop the model saw. <b>b</b>, Where the model looked: red regions pushed the score towards “AI-generated”, blue towards “real”; this shows what the model reacts to, not proof. " +
-  `<b>c</b>, Scores the model gave the ${ev.test.n.toLocaleString("en")} GenImage test images (blue: real photos, red: AI-generated).`;
+  "<b>a</b>, The 224 × 224 px crop the model saw. " +
+  `<b>b</b>, Scores the model gave the ${ev.test.n.toLocaleString("en")} GenImage test images (blue: real photos, red: AI-generated); the dashed line at ${LINE} is where it starts to say “AI-generated”.`;
 
 function idleCaption() {
-  caption.innerHTML = `<b>Figure 1.</b> Drop an image into panel a to analyse it. ${PANEL_TEXT} It is right on ${pct(ev.test.accuracy)} of them, but close to guessing on the newest generators (see below).`;
+  caption.innerHTML = `<b>Figure 1.</b> Drop an image into panel a to analyse it. ${PANEL_TEXT} It sorts ${pct(ev.test.accuracy)} of them correctly, but catches only ${pct(NEW.mean_fake_recall)} of images from the newest generators (see below).`;
 }
 
-function resultCaption(pFake: number, cam: Float32Array) {
+const MEANING = {
+  real: "it leans real",
+  unclear: `unclear, because the model only calls an image AI-generated from ${LINE}`,
+  fake: "it leans AI-generated",
+};
+
+function resultCaption(pFake: number) {
   const v = verdict(pFake);
   caption.innerHTML =
-    `<b>Figure 1.</b> The model gives this image ${v.percent} %: it ${v.leansFake ? "leans AI-generated" : "leans real"}. ` +
-    `${calibrationSentence(pFake, ev.histogram)} Map: ${mapSentence(cam, GRID)} ${PANEL_TEXT} ` +
-    `On 2025–26 generators its scores are barely better than chance (AUC ${ev.unseen.pools.openfake.mean_auc.toFixed(2)}), ` +
+    `<b>Figure 1.</b> The model gives this image ${v.percent} %: ${MEANING[v.leans]}. ` +
+    `${calibrationSentence(pFake, ev.histogram)} ${PANEL_TEXT} ` +
+    `On 2025–26 generators it catches ${pct(NEW.mean_fake_recall)} of AI images, so a low score doesn't prove a photo is real, ` +
     `and it calls ${pct(1 - ev.unseen.real_photos.docci.real_recall)} of unfamiliar real photos AI-generated.`;
 }
 
@@ -91,7 +95,7 @@ function renderLimits() {
       const list = p.generators
         .map((g) => `<tr><td>${g.name}</td><td class=n>${g.auc.toFixed(2)}</td><td class=n>${pct(g.fake_recall)}</td></tr>`)
         .join("");
-      return `<p><b>${POOLS[k]?.title ?? k}:</b> mean AUC <b>${p.mean_auc.toFixed(2)}</b>. ${POOLS[k]?.text ?? ""}</p>
+      return `<p><b>${POOLS[k]?.title ?? k}:</b> mean AUC <b>${p.mean_auc.toFixed(2)}</b>, ${pct(p.mean_fake_recall)} of fakes caught. ${POOLS[k]?.text ?? ""}</p>
         <details><summary>All ${p.generators.length} generators</summary>
         <table><thead><tr><th>Generator</th><th class=n>AUC</th><th class=n>Fakes caught</th></tr></thead><tbody>${list}</tbody></table></details>`;
     })
@@ -103,29 +107,29 @@ function renderLimits() {
   const src = (k: string) => `<p class=source>${(ev.sources as Record<string, string>)[k] ?? ""}</p>`;
   $("limits-body").innerHTML = `
     <article class="limit">
-      <h3>On the generators it learned from</h3>
+      <h3>On images like its training data</h3>
       <p class="big">${pct(t.accuracy)} correct</p>
-      <p>${t.n.toLocaleString("en")} held-out test images from the same 7 generators, half real. AUC ${t.roc_auc.toFixed(3)} (1.0 = always ranks a fake above a real photo, 0.5 = coin flip).</p>
+      <p>${t.n.toLocaleString("en")} held-out GenImage test images from 7 generators it learned from, half real. AUC ${t.roc_auc.toFixed(3)} (1.0 = always ranks a fake above a real photo, 0.5 = coin flip).</p>
       <table><thead><tr><th>Generator</th><th class=n>Correct</th><th class=n>AUC</th></tr></thead><tbody>${rows}</tbody></table>
       ${src("test")}
     </article>
     <article class="limit">
-      <h3>On generators it never saw</h3>
-      <p class="big">AUC ${ev.unseen.pools.openfake.mean_auc.toFixed(2)} on 2025–26 images</p>
+      <h3>On other image sources and new generators</h3>
+      <p class="big">${pct(NEW.mean_fake_recall)} of 2025–26 fakes caught</p>
       ${pools}
       ${src("unseen")}
     </article>
     <article class="limit">
       <h3>On real photos unlike its training photos</h3>
       <p class="big">${pct(1 - ev.unseen.real_photos.docci.real_recall)} false alarms</p>
-      <p>It learned "real" from ImageNet photos. Other real photos get flagged as AI-generated this often:</p>
+      <p>It learned "real" from ImageNet, web and stock photos. Photos from other collections get called AI-generated this often:</p>
       <table><thead><tr><th>Photo set</th><th class=n>Called AI-generated</th></tr></thead><tbody>${reals}</tbody></table>
       ${src("unseen")}
     </article>
     <article class="limit">
-      <h3>Does the map mean anything?</h3>
-      <p class="big">${pct(h.pointing_game)} vs. ${pct(h.random_baseline)} by chance</p>
-      <p>In ${h.n} real photos with a pasted fake patch, the map's hottest spot fell on the patch ${pct(h.pointing_game)} of the time. A model with scrambled weights still hits it ${pct(h.random_backbone)} of the time, so part of what the map shows is simply "this area differs from its surroundings".</p>
+      <h3>Why there is no heatmap</h3>
+      <p class="big">${pct(h.pointing_game)} vs. ${pct(h.random_backbone)} untrained</p>
+      <p>An earlier version showed where the model looked. We tested this model's map on ${h.n} real photos with a pasted AI-generated patch: its hottest spot hit the patch ${pct(h.pointing_game)} of the time, not much more than a network with scrambled weights (${pct(h.random_backbone)}). Such a map would suggest more than it shows, so it was removed.</p>
       ${src("explain")}
     </article>`;
 }
@@ -168,7 +172,6 @@ function showError(message: string | null) {
 
 function busy(on: boolean) {
   drop.classList.toggle("busy", on);
-  mapFrame.classList.toggle("busy", on);
   drop.setAttribute("aria-busy", String(on));
 }
 
@@ -197,20 +200,12 @@ async function analyse(file: File) {
     const result = await predict(await session!, prepared.input);
     if (id !== current) return;
 
-    const map = upsample(result.cam, GRID, CROP);
-    const pixels = overlay(prepared.crop.data, map);
-    mapCanvas.getContext("2d")!.putImageData(new ImageData(pixels, CROP, CROP), 0, 0);
-    mapCanvas.hidden = false;
-    mapEmpty.hidden = true;
-    mapFrame.classList.add("has-image");
-    mapCanvas.setAttribute("aria-label", `Activation map. ${mapSentence(result.cam, GRID)}`);
-
     const v = verdict(result.pFake);
     pctEl.textContent = `${v.percent} %`;
     verdictEl.textContent = v.label;
-    verdictEl.dataset.leans = v.leansFake ? "fake" : "real";
+    verdictEl.dataset.leans = v.leans;
     chart.mark(result.pFake);
-    resultCaption(result.pFake, result.cam);
+    resultCaption(result.pFake);
     again.textContent = "Try another image";
     revealReadout();
     console.info(`[detector] p(fake)=${result.pFake.toFixed(4)} logit=${result.logit.toFixed(4)} ${result.ms.toFixed(0)} ms`);

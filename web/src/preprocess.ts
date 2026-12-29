@@ -46,7 +46,7 @@ export function toTensor(rgba: Uint8ClampedArray, size = CROP): Float32Array {
 
 export interface Prepared {
   input: Float32Array; // (3, 224, 224) model input
-  crop: ImageData; // the 224 x 224 pixels the model saw, for display under the heatmap
+  crop: ImageData; // the 224 x 224 pixels the model saw, for display
   original: { w: number; h: number };
 }
 

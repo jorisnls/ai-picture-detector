@@ -1,50 +1,50 @@
 {
- "model": "resnet50_controlled",
+ "model": "resnet50_v2",
+ "threshold": 0.82,
  "data": {
-  "train": 25198,
-  "val": 2800,
-  "test": 7000
+  "train": 57536,
+  "openfake_generators": 65
  },
  "sources": {
-  "test": "results/resnet50/resnet50_controlled__test_controlled.json",
-  "unseen": "results/unseen/unseen_resnet50_controlled.json",
-  "explain": "results/explain/explain_resnet50_controlled.json",
-  "export": "results/export/export_resnet50.json",
-  "data": "results/data_summary.json"
+  "test": "results/v2/test_resnet50_v2.json",
+  "unseen": "results/v2/unseen_resnet50_v2.json",
+  "explain": "results/v2/explain/explain_resnet50_v2.json",
+  "export": "results/v2/export/export_resnet50.json",
+  "data": "results/v2/openfake_train_summary.json"
  },
  "test": {
   "n": 7000,
-  "accuracy": 0.929,
+  "accuracy": 0.91,
   "roc_auc": 0.98,
   "ece": 0.012,
   "per_generator": {
    "adm": {
-    "accuracy": 0.894,
-    "roc_auc": 0.969
+    "accuracy": 0.84,
+    "roc_auc": 0.96
    },
    "biggan": {
-    "accuracy": 0.962,
-    "roc_auc": 0.993
+    "accuracy": 0.976,
+    "roc_auc": 0.998
    },
    "glide": {
-    "accuracy": 0.96,
-    "roc_auc": 0.997
+    "accuracy": 0.97,
+    "roc_auc": 0.995
    },
    "midjourney": {
-    "accuracy": 0.905,
-    "roc_auc": 0.965
+    "accuracy": 0.868,
+    "roc_auc": 0.971
    },
    "sdv5": {
-    "accuracy": 0.923,
-    "roc_auc": 0.98
+    "accuracy": 0.903,
+    "roc_auc": 0.979
    },
    "vqdm": {
-    "accuracy": 0.937,
+    "accuracy": 0.909,
     "roc_auc": 0.985
    },
    "wukong": {
-    "accuracy": 0.921,
-    "roc_auc": 0.975
+    "accuracy": 0.905,
+    "roc_auc": 0.974
    }
   }
  },
@@ -63,170 +63,172 @@
    1.0
   ],
   "real": [
-   2748,
-   242,
-   134,
-   85,
-   61,
-   53,
-   39,
-   37,
-   25,
-   76
+   2724,
+   244,
+   137,
+   80,
+   71,
+   60,
+   45,
+   33,
+   50,
+   56
   ],
   "fake": [
-   66,
-   54,
+   67,
+   40,
+   61,
    43,
-   47,
-   56,
-   57,
-   71,
-   101,
-   163,
-   2842
+   48,
+   63,
+   72,
+   102,
+   200,
+   2804
   ],
   "model": "fp32"
  },
  "unseen": {
   "pools": {
    "synthbuster": {
-    "mean_auc": 0.835,
+    "mean_auc": 0.89,
+    "mean_fake_recall": 0.597,
     "generators": [
      {
-      "name": "glide",
-      "auc": 0.959,
-      "fake_recall": 0.951
+      "name": "dalle3",
+      "auc": 0.988,
+      "fake_recall": 0.929
      },
      {
       "name": "stable-diffusion-xl",
-      "auc": 0.94,
-      "fake_recall": 0.949
+      "auc": 0.987,
+      "fake_recall": 0.907
      },
      {
-      "name": "dalle3",
-      "auc": 0.883,
-      "fake_recall": 0.862
-     },
-     {
-      "name": "midjourney-v5",
-      "auc": 0.868,
-      "fake_recall": 0.836
+      "name": "glide",
+      "auc": 0.976,
+      "fake_recall": 0.855
      },
      {
       "name": "stable-diffusion-2",
-      "auc": 0.833,
-      "fake_recall": 0.768
+      "auc": 0.951,
+      "fake_recall": 0.697
+     },
+     {
+      "name": "midjourney-v5",
+      "auc": 0.95,
+      "fake_recall": 0.691
      },
      {
       "name": "stable-diffusion-1-3",
-      "auc": 0.821,
-      "fake_recall": 0.755
+      "auc": 0.919,
+      "fake_recall": 0.514
      },
      {
       "name": "stable-diffusion-1-4",
-      "auc": 0.817,
-      "fake_recall": 0.735
-     },
-     {
-      "name": "dalle2",
-      "auc": 0.711,
-      "fake_recall": 0.585
+      "auc": 0.917,
+      "fake_recall": 0.516
      },
      {
       "name": "firefly",
-      "auc": 0.687,
-      "fake_recall": 0.535
+      "auc": 0.714,
+      "fake_recall": 0.174
+     },
+     {
+      "name": "dalle2",
+      "auc": 0.604,
+      "fake_recall": 0.094
      }
     ]
    },
    "openfake": {
-    "mean_auc": 0.601,
+    "mean_auc": 0.818,
+    "mean_fake_recall": 0.573,
     "generators": [
      {
-      "name": "lumina-17-2-25",
-      "auc": 0.915,
-      "fake_recall": 0.924
-     },
-     {
-      "name": "frames-23-1-25",
-      "auc": 0.758,
-      "fake_recall": 0.724
-     },
-     {
-      "name": "ideogram-2.0",
-      "auc": 0.746,
-      "fake_recall": 0.688
-     },
-     {
-      "name": "halfmoon-4-4-25",
-      "auc": 0.727,
-      "fake_recall": 0.642
-     },
-     {
-      "name": "midjourney-7",
-      "auc": 0.7,
-      "fake_recall": 0.616
-     },
-     {
       "name": "illustrious",
-      "auc": 0.665,
-      "fake_recall": 0.536
+      "auc": 0.964,
+      "fake_recall": 0.922
      },
      {
-      "name": "aurora-20-1-25",
-      "auc": 0.662,
-      "fake_recall": 0.521
+      "name": "lumina-17-2-25",
+      "auc": 0.936,
+      "fake_recall": 0.836
      },
      {
       "name": "ernie-image",
-      "auc": 0.626,
-      "fake_recall": 0.527
-     },
-     {
-      "name": "seedream-v5.0",
-      "auc": 0.616,
-      "fake_recall": 0.476
-     },
-     {
-      "name": "z-image-turbo",
-      "auc": 0.587,
-      "fake_recall": 0.466
-     },
-     {
-      "name": "recraft-v2",
-      "auc": 0.553,
-      "fake_recall": 0.365
-     },
-     {
-      "name": "recraft-v3",
-      "auc": 0.53,
-      "fake_recall": 0.382
+      "auc": 0.901,
+      "fake_recall": 0.725
      },
      {
       "name": "sora-2",
-      "auc": 0.521,
-      "fake_recall": 0.363
+      "auc": 0.896,
+      "fake_recall": 0.742
+     },
+     {
+      "name": "seedream-v5.0",
+      "auc": 0.883,
+      "fake_recall": 0.682
+     },
+     {
+      "name": "aurora-20-1-25",
+      "auc": 0.875,
+      "fake_recall": 0.649
      },
      {
       "name": "gpt-image-1.5",
-      "auc": 0.519,
-      "fake_recall": 0.336
+      "auc": 0.861,
+      "fake_recall": 0.65
      },
      {
       "name": "ernie-image-turbo",
-      "auc": 0.492,
-      "fake_recall": 0.34
+      "auc": 0.854,
+      "fake_recall": 0.678
+     },
+     {
+      "name": "z-image-turbo",
+      "auc": 0.842,
+      "fake_recall": 0.612
+     },
+     {
+      "name": "ideogram-2.0",
+      "auc": 0.825,
+      "fake_recall": 0.543
+     },
+     {
+      "name": "frames-23-1-25",
+      "auc": 0.803,
+      "fake_recall": 0.472
+     },
+     {
+      "name": "midjourney-7",
+      "auc": 0.801,
+      "fake_recall": 0.508
+     },
+     {
+      "name": "recraft-v2",
+      "auc": 0.788,
+      "fake_recall": 0.468
      },
      {
       "name": "gpt-image-2",
-      "auc": 0.424,
-      "fake_recall": 0.253
+      "auc": 0.769,
+      "fake_recall": 0.409
+     },
+     {
+      "name": "halfmoon-4-4-25",
+      "auc": 0.751,
+      "fake_recall": 0.442
      },
      {
       "name": "flux.2-klein-9b",
-      "auc": 0.179,
-      "fake_recall": 0.05
+      "auc": 0.633,
+      "fake_recall": 0.196
+     },
+     {
+      "name": "recraft-v3",
+      "auc": 0.529,
+      "fake_recall": 0.204
      }
     ]
    }
@@ -234,18 +236,17 @@
   "real_photos": {
    "docci": {
     "label": "DOCCI (varied photos, 2023)",
-    "real_recall": 0.694
+    "real_recall": 0.893
    },
    "raise": {
     "label": "RAISE (camera RAW photos)",
-    "real_recall": 0.745
+    "real_recall": 0.967
    }
   }
  },
  "heatmap": {
-  "pointing_game": 0.785,
-  "random_baseline": 0.184,
-  "random_backbone": 0.495,
+  "pointing_game": 0.58,
+  "random_backbone": 0.49,
   "n": 200
  },
  "export": {

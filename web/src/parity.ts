@@ -1,6 +1,7 @@
 /** Dev-only parity check (D32): browser preprocessing + ONNX vs. the Python reference. */
 import { loadModel, predict } from "./model";
 import { prepare } from "./preprocess";
+import { verdict } from "./verdict";
 
 interface Row {
   file: string;
@@ -8,7 +9,6 @@ interface Row {
   generator: string;
   logit: number;
   p_fake: number;
-  cam: number[][];
 }
 
 const base = `${import.meta.env.BASE_URL}fixtures/`;
@@ -22,21 +22,18 @@ async function run() {
   for (const row of expected) {
     const blob = await (await fetch(base + encodeURIComponent(row.file))).blob();
     const r = await predict(session, (await prepare(blob)).input);
-    const flat = row.cam.flat();
-    const dCam = Math.max(...flat.map((v, i) => Math.abs(v - r.cam[i])));
     const d = {
       file: row.file,
       expected: row.p_fake,
       browser: r.pFake,
       dp: Math.abs(r.pFake - row.p_fake),
       dlogit: Math.abs(r.logit - row.logit),
-      dcam: dCam,
-      same: r.pFake >= 0.5 === row.p_fake >= 0.5,
+      same: verdict(r.pFake).leans === verdict(row.p_fake).leans,
       ms: r.ms,
     };
     out.push(d);
     const tr = tbody.insertRow();
-    for (const v of [d.file, d.expected.toFixed(4), d.browser.toFixed(4), d.dp.toFixed(4), d.dlogit.toFixed(3), d.dcam.toFixed(3), d.same ? "yes" : "NO"]) {
+    for (const v of [d.file, d.expected.toFixed(4), d.browser.toFixed(4), d.dp.toFixed(4), d.dlogit.toFixed(3), d.same ? "yes" : "NO"]) {
       tr.insertCell().textContent = v;
     }
   }

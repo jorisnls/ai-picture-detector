@@ -1,6 +1,6 @@
 /**
  * The exported ResNet-50 (ml/export/onnx.py, D30-D31) in ONNX Runtime Web, WASM backend.
- * One run -> logit + 7x7 CAM. Everything stays on the device (D2).
+ * One run -> logit. The file also holds the 7x7 CAM, which the page doesn't use (D37). Everything stays on the device (D2).
  */
 import * as ort from "onnxruntime-web/wasm";
 import { CROP } from "./preprocess";
@@ -10,12 +10,10 @@ import { sigmoid } from "./verdict";
 ort.env.wasm.numThreads = 1;
 
 export const MODEL_URL = `${import.meta.env.BASE_URL}models/detector.onnx`;
-export const GRID = 7;
 
 export interface Result {
   logit: number;
   pFake: number;
-  cam: Float32Array; // GRID x GRID cell logits, row-major; mean(cam) == logit
   ms: number; // inference time
 }
 
@@ -51,9 +49,8 @@ export async function loadModel(
 
 export async function predict(session: ort.InferenceSession, input: Float32Array): Promise<Result> {
   const t0 = performance.now();
-  const out = await session.run({ image: new ort.Tensor("float32", input, [1, 3, CROP, CROP]) });
+  const out = await session.run({ image: new ort.Tensor("float32", input, [1, 3, CROP, CROP]) }, ["logit"]);
   const ms = performance.now() - t0;
   const logit = (out.logit.data as Float32Array)[0];
-  const cam = Float32Array.from(out.cam.data as Float32Array);
-  return { logit, pFake: sigmoid(logit), cam, ms };
+  return { logit, pFake: sigmoid(logit), ms };
 }
