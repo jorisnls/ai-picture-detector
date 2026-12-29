@@ -22,7 +22,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from ml.data import perturb
 from ml.data.manifest import read_csv
-from ml.data.originals import balanced, locate, pool_name, sample
+from ml.data.originals import balanced, locate, pool_name, sample, with_raise_files
 from ml.data.preprocess import crop
 from ml.eval.metrics import (
     attack_success,
@@ -171,8 +171,10 @@ def main(argv=None) -> None:
     args = ap.parse_args(argv)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    records = sample(read_csv(args.data / "test.csv") + read_csv(args.unseen / "unseen.csv"))
-    files = locate(records, args.genimage_raw, args.synthbuster, args.raise_dir, args.work)
+    records = read_csv(args.data / "test.csv") + read_csv(args.unseen / "unseen.csv")
+    records, raise_files = with_raise_files(records, args.raise_dir)
+    records = sample(records)
+    files = locate(records, args.genimage_raw, args.synthbuster, raise_files, args.work)
     labels, pools = [r.label for r in records], [pool_name(r) for r in records]
     paths = [r.path for r in records]
     n_by = Counter(f"{p}/{'fake' if y else 'real'}" for p, y in zip(pools, labels, strict=True))

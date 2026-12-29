@@ -46,6 +46,27 @@ def test_balanced(records):
     assert sorted(counts.values()) == [3, 3, 3, 3, 4, 4] and len(set(s)) == 20
 
 
+def test_balanced_fills_up_from_larger_pools(records):
+    few = [r for r in records if r.generator != "raise"] + [
+        r for r in records if r.generator == "raise"
+    ][:2]
+    counts = Counter((originals.pool_name(r), r.label) for r in originals.balanced(few, 12))
+    assert counts["synthbuster", 0] == 2 and counts["genimage", 0] + counts["openfake", 0] == 10
+
+
+def test_with_raise_files_keeps_only_exact_matches(tmp_path):
+    (tmp_path / "train").mkdir()
+    for name in ("a.TIF", "b.TIF"):
+        (tmp_path / "train" / name).write_bytes(b"x")
+    recs = [_unseen("synthbuster", "raise", 0, i, f"{RAISE_SLUG}/real/{n}.TIF")
+            for i, n in enumerate("abc")]  # fmt: skip
+    recs[0] = replace(recs[0], orig_sha256=hashlib.sha256(b"x").hexdigest())
+    fake = _unseen("synthbuster", "dalle3", 1, 9, f"{SYNTHBUSTER_SLUG}/dalle3/a.png")
+    kept, files = originals.with_raise_files([*recs, fake], tmp_path)
+    assert kept == [recs[0], fake]  # b: other content, c: not in the mirror
+    assert files == {recs[0].source: tmp_path / "train" / "a.TIF"}
+
+
 def test_fetch_and_locate(tmp_path):
     rows = [{"image": {"bytes": f"img{i}".encode(), "path": None}} for i in range(5)]
     shard = tmp_path / "test-00000.parquet"
@@ -54,7 +75,7 @@ def test_fetch_and_locate(tmp_path):
     of = _unseen("openfake", "flux", 1, 0, f"{OPENFAKE_REPO}/test-00000.parquet#1:1")
     of = replace(of, orig_sha256=sha)
     sb = _unseen("synthbuster", "dalle3", 1, 0, f"{SYNTHBUSTER_SLUG}/dalle3/0.png")
-    args = (tmp_path / "gen", tmp_path / "sb", tmp_path / "raise", tmp_path / "work", [shard])
+    args = (tmp_path / "gen", tmp_path / "sb", {}, tmp_path / "work", [shard])
     files = originals.locate([sb, of], *args)
     assert files[0] == tmp_path / "sb/dalle3/0.png" and files[1].read_bytes() == b"img3"
     with pytest.raises(ValueError, match="not the image"):

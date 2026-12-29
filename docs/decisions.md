@@ -430,6 +430,10 @@ Fixed before the run. The question: does the live model's verdict survive what n
 - **Sample (seed 0):** 100 fakes and 100 reals per GenImage test subset; 40 fakes per Synthbuster generator + 300 RAISE; up
   to 40 fakes per OpenFake test generator + up to 500 DOCCI. OpenFake originals were not kept, so they are fetched again
   from every 4th shard and must match the manifest's SHA-256.
+- **Changed before any result (2026-12-30): fewer RAISE photos.** The Kaggle mirror we built the unseen set from is no longer
+  public. RAISE's own site hands the photos out after a form (name, email, terms), so we don't pull them from there by
+  script. Another Kaggle mirror (`mrutyunjaybiswal/raisetiff-uncompressed-images-dataset-x300`) shares part of our photos; only
+  those that match the manifest's SHA-256 are used. The attack set stays at 500 reals, filled up from ImageNet and DOCCI.
 - **Conditions:** JPEG 95/85/75/50/30; shrunk to 75/50/25 %; simulated screenshot (fitted into 1440 × 900, bilinear, PNG);
   simulated upload (long side ≤ 1080 px, JPEG 75); screenshot, then upload.
 - **Check:** untouched originals must reproduce the predictions of notebook 09 (max |Δp| ≤ 0.01), else the run stops.

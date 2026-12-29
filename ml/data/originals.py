@@ -1,8 +1,9 @@
 """The original files behind a fixed sample of the test sets (M7, D38).
 
 The prepared images are already 256 px JPEGs; damage has to hit the file a person would have.
-GenImage, Synthbuster and RAISE originals are attached Kaggle datasets. OpenFake originals were
-not kept, so they are fetched again by shard and row, and must match the manifest's SHA-256.
+GenImage and Synthbuster originals are attached Kaggle datasets. OpenFake originals were not kept,
+so they are fetched again by shard and row. The RAISE mirror we built the set from is gone; another
+one holds part of the same photos. OpenFake and RAISE files must match the manifest's SHA-256.
 """
 
 import hashlib
@@ -38,6 +39,20 @@ def openfake_row(r: Record) -> tuple[str, int, int]:
     return shard, int(g), int(i)
 
 
+def with_raise_files(records: list[Record], raise_dir: Path) -> tuple[list[Record], dict]:
+    """Drop RAISE records whose exact file is not below raise_dir. -> (records, source -> file)."""
+    by_name = {f.name.lower(): f for f in Path(raise_dir).rglob("*") if f.is_file()}
+    kept, files = [], {}
+    for r in records:
+        if r.source.startswith(RAISE_SLUG + "/"):
+            f = by_name.get(Path(r.source).name.lower())
+            if f is None or hashlib.sha256(f.read_bytes()).hexdigest() != r.orig_sha256:
+                continue
+            files[r.source] = f
+        kept.append(r)
+    return kept, files
+
+
 def sample(records: list[Record], quota=QUOTA, seed: int = 0) -> list[Record]:
     """Up to `quota[pool, label]` random records per generator."""
     of = [r for r in records if pool_name(r) == "openfake"]
@@ -54,14 +69,17 @@ def sample(records: list[Record], quota=QUOTA, seed: int = 0) -> list[Record]:
 
 
 def balanced(records: list[Record], n_per_label: int, seed: int = 0) -> list[Record]:
-    """n fakes and n reals, spread evenly over the pools (attack subset, D39)."""
+    """n fakes and n reals, spread evenly over the pools; what a small pool can't give, the
+    larger ones do (attack subset, D39)."""
     rng, out = random.Random(seed), []
     pools = sorted({pool_name(r) for r in records})
     for label in (0, FAKE):
-        for k, p in enumerate(pools):
-            group = [r for r in records if r.label == label and pool_name(r) == p]
-            n = n_per_label // len(pools) + (k < n_per_label % len(pools))
-            out += rng.sample(group, min(n, len(group)))
+        groups = [[r for r in records if r.label == label and pool_name(r) == p] for p in pools]
+        left = n_per_label
+        for k, group in enumerate(sorted(groups, key=len)):
+            n = min(-(-left // (len(groups) - k)), len(group))
+            out += rng.sample(group, n)
+            left -= n
     return out
 
 
@@ -88,11 +106,12 @@ def fetch_openfake(records: list[Record], out: Path, shards=None) -> dict[str, P
     return files
 
 
-def locate(records: list[Record], genimage: Path, synthbuster: Path, raise_dir: Path,
+def locate(records: list[Record], genimage: Path, synthbuster: Path, raise_files: dict,
            work: Path, shards=None) -> list[Path]:  # fmt: skip
     """Original file of every record, in order. Downloads the OpenFake ones to `work`."""
-    fetched = fetch_openfake([r for r in records if pool_name(r) == "openfake"], work, shards)
-    roots = {DEFAULT_SLUG: genimage, SYNTHBUSTER_SLUG: synthbuster, RAISE_SLUG: raise_dir}
+    openfake = [r for r in records if pool_name(r) == "openfake"]
+    fetched = {**raise_files, **fetch_openfake(openfake, work, shards)}
+    roots = {DEFAULT_SLUG: genimage, SYNTHBUSTER_SLUG: synthbuster}
     out = []
     for r in records:
         if r.source in fetched:
