@@ -437,6 +437,9 @@ Fixed before the run. The question: does the live model's verdict survive what n
 - **Conditions:** JPEG 95/85/75/50/30; shrunk to 75/50/25 %; simulated screenshot (fitted into 1440 × 900, bilinear, PNG);
   simulated upload (long side ≤ 1080 px, JPEG 75); screenshot, then upload.
 - **Check:** untouched originals must reproduce the predictions of notebook 09 (max |Δp| ≤ 0.01), else the run stops.
+  The first attempt stopped here (max 0.022, mean 0.001): it compared full-precision scores, which the app uses, with
+  notebook 09's half-precision ones. The limit stayed. The check now compares at the same precision, and also requires
+  every untouched original to give exactly the stored prepared pixels. Damage and attacks are scored in full precision.
 - Reported per image source at the 82 % line. No retraining and no new threshold: these are test images.
 Rejected: recording real screenshots and uploads (not repeatable, platforms change their settings).
 

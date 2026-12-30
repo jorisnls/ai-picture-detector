@@ -83,7 +83,7 @@ def test_entrypoint(prepared, synthbuster_tree, tmp_path):
     robustness.main([str(a) for a in args])
     r = json.loads((out / "robustness_resnet50_v2.json").read_text())
     a = json.loads((out / "attack_resnet50_v2.json").read_text())
-    assert r["max_reference_diff"] < 0.01 and len(r["conditions"]) == 12
+    assert r["reference_check"]["images_with_other_pixels"] == 0 and len(r["conditions"]) == 12
     assert set(a["attacks"]["pgd"]) == {"1", "2", "4", "8"} and a["n"] == 4
     rows = json.loads((out / "fixtures" / "expected.json").read_text())
     assert rows and all((out / "fixtures" / f["file"]).exists() for f in rows)

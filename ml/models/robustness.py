@@ -5,14 +5,15 @@ python -m ml.models.robustness --data <genimage prep> --unseen <unseen output>
     --resnet <resnet50_v2.pt> --surrogate <resnet50_controlled.pt>
     --reference <test predictions csv> <unseen predictions csv> --threshold 0.82 --out <dir>
 
-Nothing is trained or tuned. Stops if the untouched originals don't reproduce the reference
-predictions. -> robustness_<name>.json, attack_<name>.json, attack_examples.png,
+Nothing is trained or tuned. Stops if the untouched originals don't give exactly the stored
+prepared pixels, or if those don't reproduce the reference predictions. -> robustness_<name>.json, attack_<name>.json, attack_examples.png,
 predictions/*.csv, fixtures/{*.png, expected.json} (attacked images for the browser check)
 """
 
 import argparse
 import json
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -58,6 +59,22 @@ class Damaged(Dataset):
         return np.stack([attack.app_view_pil(fn(img)) for fn in perturb.CONDITIONS.values()])
 
 
+class PixelDiff(Dataset):
+    """Largest pixel difference between an untouched original after the app's preprocessing and
+    the prepared image the original run scored."""
+
+    def __init__(self, files, prepared):
+        self.files, self.prepared = files, prepared
+
+    def __len__(self):
+        return len(self.files)
+
+    def __getitem__(self, i):
+        with Image.open(self.files[i]) as img, Image.open(self.prepared[i]) as ref:
+            ours, theirs = attack.app_view_pil(img), np.asarray(ref.convert("RGB"))
+        return int(np.abs(ours.astype(int) - theirs.astype(int)).max())
+
+
 def _sigmoid(z):
     return 1 / (1 + np.exp(-np.asarray(z, dtype=np.float64)))
 
@@ -84,18 +101,29 @@ def _key(path: str) -> str:
     return path[path.rindex("images/") :]  # train_v2 stored absolute paths for GenImage
 
 
-def check_reference(records, probs, csvs) -> float:
-    """Largest difference between our untouched scores and the ones of the original run."""
+def check_reference(model, records, files, roots, csvs, num_workers: int) -> dict:
+    """Same pixels, and same scores when computed the way the original run did (half precision on
+    the GPU). Everything after this check uses full precision, like the app."""
+    prepared = [
+        replace(r, path=str(Path(roots[pool_name(r) != "genimage"]).resolve() / r.path))
+        for r in records
+    ]
+    probs = resnet.predict(model, prepared, "controlled", "/", "/", num_workers=num_workers)
     ref = {}
     for f in csvs:
         p = read_predictions(f)
         ref |= dict(zip(map(_key, p["paths"]), p["probs"], strict=True))
     diffs = [abs(ref[_key(r.path)] - p) for r, p in zip(records, probs, strict=True)]
-    print(f"reference check: max |dp| {max(diffs):.4f}, mean {np.mean(diffs):.5f}", flush=True)
-    if max(diffs) > MAX_REFERENCE_DIFF:
-        worst = records[int(np.argmax(diffs))]
+    loader = DataLoader(PixelDiff(files, [r.path for r in prepared]), batch_size=16,
+                        num_workers=num_workers)  # fmt: skip
+    pixels = torch.cat(list(loader)).numpy()
+    out = {"max_prob_diff": max(diffs), "images_with_other_pixels": int((pixels > 0).sum()),
+           "max_pixel_diff": int(pixels.max())}  # fmt: skip
+    print(f"reference check: {out}", flush=True)
+    if out["max_prob_diff"] > MAX_REFERENCE_DIFF or out["images_with_other_pixels"]:
+        worst = records[int(np.argmax(pixels if pixels.any() else diffs))]
         raise SystemExit(f"untouched originals don't match the original run, worst: {worst.source}")
-    return max(diffs)
+    return out
 
 
 def _success(labels, pools, clean, attacked, threshold) -> dict:
@@ -155,7 +183,8 @@ def write_fixtures(records, adv, clean, logits, out: Path, n: int = 10) -> None:
             file = f"{len(rows):02d}_{'fake' if label else 'real'}_{r.generator}.png"
             Image.fromarray(adv[i]).save(out / file)
             rows.append({"file": file, "source": r.source, "label": label,
-                         "generator": r.generator, "p_before": float(clean[i]), "p_fake": float(_sigmoid(logits[i])),
+                         "generator": r.generator, "p_before": float(clean[i]),
+                         "p_fake": float(_sigmoid(logits[i])),
                          "logit": float(logits[i])})  # fmt: skip
     (out / "expected.json").write_text(json.dumps(rows, indent=1) + "\n")
 
@@ -184,8 +213,10 @@ def main(argv=None) -> None:
 
     # 1. everyday damage
     model = _load(args.resnet, device)
+    check = check_reference(
+        model, records, files, (args.data, args.unseen), args.reference, args.num_workers
+    )
     probs = score_damage(model, files, device, args.num_workers)
-    diff = check_reference(records, probs[:, 0], args.reference)
     conditions = {}
     for k, name in enumerate(perturb.CONDITIONS):
         conditions[name] = m = evaluate(labels, probs[:, k], pools, args.threshold)
@@ -196,7 +227,7 @@ def main(argv=None) -> None:
               f"auc {o['roc_auc']:.3f}", flush=True)  # fmt: skip
     write_metrics({"threshold": args.threshold, "conditions": conditions},
                   args.out / f"robustness_{NAME}.json", f"{NAME}/robustness", model=NAME,
-                  protocol="robustness", counts=counts, max_reference_diff=diff)  # fmt: skip
+                  protocol="robustness", counts=counts, reference_check=check)  # fmt: skip
 
     # 2. attacks
     chosen = balanced(records, args.n_attack)
