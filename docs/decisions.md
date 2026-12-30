@@ -498,3 +498,21 @@ gives exactly the stored pixels, max |Δp| 0.0002 at equal precision. At the 82 
 - **In the real app:** 10 attacked PNGs, drawn at random, in headless Chrome 159: same scores as Python, 0 verdict differences, all 10
   end up wrong (8 flipped by the attack; 2 fakes were already missed before it).
 - The committed example figure leaves out one of the script's four rows, because it showed a recognisable person.
+
+## D40 — Demo images for the README GIF (picked before scoring)
+Our test images may not be republished, so the GIF uses two from Wikimedia Commons, both CC0:
+- **Real:** "Castlepoint Lighthouse.jpg" by Karora, 2012, Nikon D700, before image generators existed.
+- **AI:** "Room with an urealistic view on a forest landscape by AI; 'The Television's in Another Room'.jpg" by Dennis Sylvester Hurd,
+  2023, made with Midjourney.
+
+**Rule:** chosen by licence and looks only, before the detector saw either one. Each is scored once and stays, whatever the
+verdict. If it is wrong, the GIF shows that and the README says so. Two images are a demo, not evidence.
+Only the GIF is committed; the web page still ships no sample images.
+Rejected: trying several images and showing the ones that work (that is what a demo usually does, and it misleads).
+
+## D41 — Licence: MIT for the code, non-commercial for the model
+- **Code:** MIT (owner's call), so others can reuse it with credit.
+- **Model file** (`web/public/models/detector.onnx`): offered for non-commercial use only. It was trained on OpenFake (CC BY-NC 4.0),
+  GenImage (CC BY-NC-SA 4.0 plus its own terms) and ImageNet photos (non-commercial research and education). Whether such terms carry over
+  to a trained model is legally unsettled; we take the careful reading and say so.
+- **Not ours:** `.claude/skills/impeccable` is a third-party design skill and keeps its own licence.
