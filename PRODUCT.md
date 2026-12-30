@@ -28,7 +28,7 @@ Opened on a laptop or phone from a link. One image at a time, a short session. T
 Name: AI Image Detector. Voice: plain, precise, honest English. Every number on the page comes from the shared eval harness (`results/`); no invented statistics.
 
 ## Evidence on Hand
-Metrics JSONs and plots in `results/` (per-generator, leave-one-generator-out, unseen generators, heatmap sanity checks). There are no sample images that may be redistributed: do not ship demo photos.
+Metrics JSONs and plots in `results/` (per-generator, leave-one-generator-out, unseen generators, heatmap sanity checks). There are no sample images that may be redistributed: do not ship demo photos on the page. (The README's GIF uses two CC0 images, D40.)
 
 ## Product Principles
 - Measure, then claim: every number shown is traceable to `results/`.
