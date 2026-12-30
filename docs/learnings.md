@@ -248,3 +248,14 @@ Plain-English explanations of each part, written so the owner can defend it in a
   defence is to train on attacked images, which costs accuracy and never fully closes the hole. We measured and said so instead.
 - **A check that paid off.** The run first stopped itself because scores were up to 2 points off the old ones. Cause: the old run
   rounded numbers more coarsely (half precision) on the GPU. We made the check stricter instead of raising its limit, and it passed.
+
+## M8 — Presenting the project honestly
+- **What a model card is.** A fact sheet that travels with a model: what it was trained on, how well it works on what, what it must not
+  be used for, and who may use it. Ours is `MODEL_CARD.md`.
+- **Why "95 %" is not always a 95 % chance.** On images like the training data the percentage can be taken literally: of the images scored
+  around 75 %, 75 % really are AI-generated. The average gap (ECE) is 1 point there, but 23 points on the unfamiliar images, partly because
+  that set has far more AI images than real ones, partly because many of them get low scores. There it is only a score.
+- **The demo got one wrong, and we kept it.** We chose the two pictures before scoring them. The real lighthouse photo came out as "AI-generated"
+  at 95 %. Swapping it for a photo that works would have been easy and misleading. About 1 in 10 unfamiliar real photos in our DOCCI test ends this way.
+- **Two licences.** Our code is free to reuse (MIT). The model learned from data that is only free for non-commercial use, so we pass that limit on.
+- **Numbers that can't go stale.** A test compares the figures in the README and the model card with the result files and fails if they differ.

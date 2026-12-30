@@ -51,6 +51,6 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Adversarial evasion (FGSM/PGD) — how cheap is it to fool the detector? → very: moving each pixel by 1 of 255 levels gets 100 % of caught fakes past it and 99 % of real photos accused; random noise that size: 9 % and 0 %; confirmed in the browser app (D39)
 
 ## M8 — Polish
-- [ ] README: results charts, demo GIF, limitations
-- [ ] Model card
-- [ ] Optional: blog post / write-up
+- [x] README: results charts, demo GIF, limitations → the GIF shows a false alarm on a real photo, kept by the rule set beforehand (D40); a test ties the README's numbers to `results/`
+- [x] Model card (`MODEL_CARD.md`), MIT licence for the code, non-commercial for the model (D41)
+- Skipped: blog post / write-up (owner's call)

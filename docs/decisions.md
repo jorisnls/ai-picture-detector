@@ -510,6 +510,9 @@ verdict. If it is wrong, the GIF shows that and the README says so. Two images a
 Only the GIF is committed; the web page still ships no sample images.
 Rejected: trying several images and showing the ones that work (that is what a demo usually does, and it misleads).
 
+**Outcome D40.** Lighthouse: 95 %, "Leans AI-generated", **wrong**. Room: 99 %, right. Both stay, and the README says so under the GIF.
+The photo was edited in GIMP (its metadata says so) and has a dramatic sky; whether that caused the false alarm was not tested.
+
 ## D41 — Licence: MIT for the code, non-commercial for the model
 - **Code:** MIT (owner's call), so others can reuse it with credit.
 - **Model file** (`web/public/models/detector.onnx`): offered for non-commercial use only. It was trained on OpenFake (CC BY-NC 4.0),
