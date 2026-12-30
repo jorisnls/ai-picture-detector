@@ -64,8 +64,9 @@ def _finish(fig, ax, title, path, legend_above=False):
     plt.close(fig)
 
 
-def _grouped_bars(ax, groups, series):
-    """series: [(label, [value per group])]. Value labels only if <= 2 series."""
+def _grouped_bars(ax, groups, series, chance=True):
+    """series: [(label, [value per group])]. Value labels only if <= 2 series.
+    chance: draw the 0.5 line (right for accuracy, meaningless for the share of fakes caught)."""
     n = len(series)
     width = 0.8 / n
     for i, (label, values) in enumerate(series):
@@ -80,7 +81,8 @@ def _grouped_bars(ax, groups, series):
                                 textcoords="offset points")  # fmt: skip
     ax.set_xticks(range(len(groups)), groups)
     ax.set_ylim(0, 1.08)
-    ax.axhline(0.5, color=MUTED, linewidth=1, linestyle=(0, (4, 3)), label="chance (0.5)")
+    if chance:
+        ax.axhline(0.5, color=MUTED, linewidth=1, linestyle=(0, (4, 3)), label="chance (0.5)")
 
 
 def per_generator_accuracy(runs: list[dict], path: Path) -> None:
@@ -193,37 +195,50 @@ def cross_generator(summary: dict, path: Path) -> None:
     plt.close(fig)
 
 
-def unseen(runs: list[dict], path: Path) -> None:
-    """Per source (Synthbuster, OpenFake): fakes caught per generator, then its real photos let
-    through. One series per model."""
-    first = runs[0]
-    groups, keys = [], []
-    for gens in first["pools"].values():
-        fakes = [g for g in gens if g not in first["real_groups"]]
-        reals = [g for g in gens if g in first["real_groups"]]
-        groups += fakes + [f"{g}\n(real)" for g in reals]
-        keys += [(g, "fake_recall") for g in fakes] + [(g, "real_recall") for g in reals]
-    series = [(r["name"].split("/")[0], [r["per_generator"][g][k] for g, k in keys]) for r in runs]
-    fig, ax = _axes(figsize=(max(8, 0.55 * len(groups)), 4.5))
-    _grouped_bars(ax, groups, series)
-    edge = -0.5
-    for gens in list(first["pools"].values())[:-1]:  # divider between sources
-        edge += len(gens)
-        ax.axvline(edge, color=AXIS, linewidth=1)
-    ax.tick_params(axis="x", labelrotation=60, labelsize=8)
-    for label in ax.get_xticklabels():
-        label.set_horizontalalignment("right")
-    ax.set_ylabel("fakes caught / reals let through", color=INK_2, fontsize=9)
-    thresholds = sorted({r.get("threshold", 0.5) for r in runs})
-    title = f"Outside test sets (threshold {', '.join(map(str, thresholds))})"
-    _finish(fig, ax, title, path, True)
-
-
 POOL_NAMES = {
     "genimage": "GenImage (2022–23)",
     "synthbuster": "Synthbuster (2022–23)",
     "openfake": "OpenFake (2025–26)",
 }
+
+
+def unseen_order(run: dict) -> dict[str, list[tuple[str, str]]]:
+    """Per source: (group, metric), fakes from most to least caught, then its real photos."""
+    per_gen, order = run["per_generator"], {}
+    for pool, gens in run["pools"].items():
+        fakes = [g for g in gens if g not in run["real_groups"]]
+        fakes.sort(key=lambda g: -per_gen[g]["fake_recall"])
+        reals = [g for g in gens if g in run["real_groups"]]
+        order[pool] = [(g, "fake_recall") for g in fakes] + [(g, "real_recall") for g in reals]
+    return order
+
+
+def unseen(runs: list[dict], path: Path) -> None:
+    """Per source (Synthbuster, OpenFake): fakes caught per generator, then its real photos let
+    through. One series per model, sorted by the first one."""
+    order = unseen_order(runs[0])
+    keys = [k for pool in order.values() for k in pool]
+    groups = [f"{g.upper()}\n(real)" if k == "real_recall" else g for g, k in keys]
+    series = [(r["name"].split("/")[0], [r["per_generator"][g][k] for g, k in keys]) for r in runs]
+    fig, ax = _axes(figsize=(max(8, 0.55 * len(groups)), 4.8))
+    _grouped_bars(ax, groups, series, chance=False)
+    ax.set_ylim(0, 1.2)  # room for the source names above the bars
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0 %", "25 %", "50 %", "75 %", "100 %"])
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    edge = -0.5
+    for i, (pool, members) in enumerate(order.items()):
+        ax.text(edge + 0.1, 1.12, POOL_NAMES.get(pool, pool), color=INK_2, fontsize=10)
+        if i:  # divider between sources
+            ax.axvline(edge, color=AXIS, linewidth=1)
+        edge += len(members)
+    ax.tick_params(axis="x", labelrotation=60, labelsize=8)
+    for label in ax.get_xticklabels():
+        label.set_horizontalalignment("right")
+    lines = ", ".join(f"{t:.0%}" for t in sorted({r.get("threshold", 0.5) for r in runs}))
+    title = f"AI images caught per generator, and real photos kept (line at {lines})"
+    _finish(fig, ax, title, path, True)
+
+
 ATTACK_NAMES = {
     "pgd": "20 steps, knows the app",
     "pgd_ignoring_jpeg": "20 steps, ignores the JPEG step",

@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 
 from ml.eval import plots
@@ -74,6 +76,9 @@ def test_unseen_plot(tmp_path):
         files.append(str(path))
     written = plots.main([*files, "--out", str(tmp_path / "p")])
     assert [p.name for p in written] == ["unseen.png"]
+    order = plots.unseen_order(json.loads((tmp_path / "model_a.json").read_text()))
+    assert [g for g, _ in order["sb"]] == ["sdxl", "dalle3", "raise"]  # reals last
+    assert order["of"][-1] == ("docci", "real_recall")
 
 
 def test_robustness_and_attack_plots(tmp_path):
