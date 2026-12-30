@@ -6,7 +6,8 @@ python -m ml.models.robustness --data <genimage prep> --unseen <unseen output>
     --reference <test predictions csv> <unseen predictions csv> --threshold 0.82 --out <dir>
 
 Nothing is trained or tuned. Stops if the untouched originals don't give exactly the stored
-prepared pixels, or if those don't reproduce the reference predictions. -> robustness_<name>.json, attack_<name>.json, attack_examples.png,
+prepared pixels, or if those don't reproduce the reference predictions.
+-> robustness_<name>.json, attack_<name>.json, attack_examples.png,
 predictions/*.csv, fixtures/{*.png, expected.json} (attacked images for the browser check)
 """
 

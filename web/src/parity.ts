@@ -11,7 +11,9 @@ interface Row {
   p_fake: number;
 }
 
-const base = `${import.meta.env.BASE_URL}fixtures/`;
+// parity.html?set=attack: the attacked images of M7 (fixtures/attack/)
+const set = new URLSearchParams(location.search).get("set") === "attack" ? "attack/" : "";
+const base = `${import.meta.env.BASE_URL}fixtures/${set}`;
 const summary = document.getElementById("summary")!;
 const tbody = document.getElementById("rows") as HTMLTableSectionElement;
 

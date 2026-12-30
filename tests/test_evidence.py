@@ -19,6 +19,8 @@ def test_collect_reads_the_committed_results():
     assert e["threshold"] == 0.82 and e["export"]["shipped"]
     assert e["unseen"]["pools"]["openfake"]["mean_auc"] == 0.818
     assert e["heatmap"]["pointing_game"] == 0.58
+    assert e["robustness"]["attack"] == {"eps": 1, "fake_missed": 1.0, "real_accused": 0.994}
+    assert e["robustness"]["caught"]["openfake"] == {"untouched": 0.572, "upload": 0.538}
     assert all(Path(ROOT / p).exists() for p in e["sources"].values())
 
 

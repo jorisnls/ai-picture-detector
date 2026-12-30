@@ -409,6 +409,9 @@ canvas {
   max-width: 60ch;
   margin: 0 0 10px;
 }
+.limit table + p:not(.source) {
+  margin-top: 12px;
+}
 .big {
   font-size: 36px;
   font-weight: 600;

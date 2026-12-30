@@ -455,3 +455,46 @@ knows everything. Two goals: a fake that passes, and a real photo that gets accu
 - **Limits:** changes are made at 256 px, not hidden in a full-size photo. The M3 model shares the architecture and part of the
   training data with the live one, so "without our model" is a pessimistic estimate.
 Rejected: adversarial training as a defence (a new model, new export, new ship rule: a milestone of its own).
+
+**Outcome D38 (notebook 11, one T4; `results/v2/robustness/`).** 2,974 originals. Reference check passed: every untouched original
+gives exactly the stored pixels, max |Δp| 0.0002 at equal precision. At the 82 % line (caught = AI images, kept = real photos):
+
+| condition | GenImage caught / kept | Synthbuster caught | OpenFake 2025–26 caught / kept |
+|---|---|---|---|
+| untouched | 0.860 / 0.977 | 0.589 | 0.572 / 0.896 |
+| JPEG 85 | 0.629 / 0.977 | 0.586 | 0.563 / 0.898 |
+| JPEG 75 | 0.460 / 0.986 | 0.525 | 0.537 / 0.892 |
+| JPEG 30 | 0.171 / 0.999 | 0.328 | 0.326 / 0.946 |
+| shrunk to 50 % | 0.867 / 0.954 | 0.597 | 0.557 / 0.882 |
+| shrunk to 25 % | 0.873 / **0.364** | 0.644 | 0.538 / 0.902 |
+| screenshot | 0.863 / 0.977 | 0.586 | 0.569 / 0.888 |
+| upload | 0.460 / 0.986 | 0.519 | 0.538 / 0.898 |
+
+- **Compression hides fakes, it doesn't create false alarms.** Every step down in JPEG quality pushes scores towards "real".
+- **GenImage suffers most.** Probable reason, not tested: its files are small, so the damage survives the shrink to 256 px, which
+  averages it away in larger files.
+- **Tiny real photos look fake.** Of GenImage's (ImageNet) photos at quarter size, 64 % are called AI-generated. DOCCI photos
+  are not affected. Probable reason, not tested: below 256 px the app has to *enlarge* the picture, and several GenImage
+  generators make images that small, so "was enlarged" may have been learned as "fake".
+- Simulated screenshots change nothing measurable.
+- Only 34 RAISE photos could be matched, so Synthbuster's "kept" column is too noisy to report here (it is in the JSON).
+
+**Outcome D39.** 358 fakes and 468 reals were right before the attack. Share flipped (fakes passing / reals accused):
+
+| attack | 1/255 | 2/255 | 4/255 | 8/255 |
+|---|---|---|---|---|
+| random noise | 0.09 / 0.00 | 0.26 / 0.00 | 0.47 / 0.01 | 0.66 / 0.03 |
+| FGSM, 1 step | 0.84 / 0.65 | 0.93 / 0.73 | 0.97 / 0.69 | 0.99 / 0.47 |
+| PGD, ignoring the JPEG step | 0.75 / 0.61 | 0.95 / 0.89 | 1.00 / 0.99 | 1.00 / 1.00 |
+| PGD, JPEG-aware | **1.00 / 0.99** | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| PGD on the old M3 model | 0.68 / 0.43 | 0.83 / 0.63 | 0.91 / 0.79 | 0.97 / 0.90 |
+
+- **The detector has no defence against someone who tries.** The smallest change an 8-bit image can hold is enough. The JPEG
+  step slows an attacker who overlooks it, and does nothing against one who doesn't.
+- **Keeping the model secret would help only partly:** changes made on our older model carry over.
+- **After re-saving (4/255):** JPEG 75 undoes most false accusations (1.00 → 0.07; same step without attack: 0.00), but fakes keep
+  passing (0.99; without attack already 0.78). Shrinking to 50 % leaves 0.61 of fakes passing (without attack 0.12) and 0.75 of
+  reals accused (without attack 0.33, the tiny-picture effect above).
+- **In the real app:** 10 attacked PNGs, drawn at random, in headless Chrome 159: same scores as Python, 0 verdict differences, all 10
+  end up wrong (8 flipped by the attack; 2 fakes were already missed before it).
+- The committed example figure leaves out one of the script's four rows, because it showed a recognisable person.

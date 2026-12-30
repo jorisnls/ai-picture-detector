@@ -17,6 +17,8 @@ FILES = {
     "unseen": f"v2/unseen_{MODEL}.json",
     "explain": f"v2/explain/explain_{MODEL}.json",
     "export": "v2/export/export_resnet50.json",  # optional until the export notebook has run
+    "robustness": f"v2/robustness/robustness_{MODEL}.json",
+    "attack": f"v2/robustness/attack_{MODEL}.json",
     "data": "v2/openfake_train_summary.json",
 }
 REAL_GROUPS = {"docci": "DOCCI (varied photos, 2023)", "raise": "RAISE (camera RAW photos)"}
@@ -39,6 +41,25 @@ def histogram(reliability: dict) -> dict:
 
 def _r(x, nd=3):
     return None if x is None else round(float(x), nd)
+
+
+def robustness(damage: dict, attack: dict) -> dict:
+    """What the page says about re-saved images (D38) and about attacks (D39)."""
+    at = {c: m["per_generator"] for c, m in damage["conditions"].items()}
+    eps = attack["eps"][0]
+    worst = attack["attacks"]["pgd"][str(eps)]
+    return {
+        "caught": {
+            p: {c: _r(at[c][p]["fake_recall"]) for c in ("untouched", "upload")}
+            for p in ("genimage", "openfake")
+        },
+        "tiny_real_recall": _r(at["shrunk to 25 %"]["genimage"]["real_recall"]),
+        "attack": {
+            "eps": eps,
+            "fake_missed": _r(worst["fake_missed"]),
+            "real_accused": _r(worst["real_accused"]),
+        },
+    }
 
 
 def collect(results: Path) -> dict:
@@ -94,6 +115,7 @@ def collect(results: Path) -> dict:
             "random_backbone": _r(s["pointing_game"]["random_backbone"]),
             "n": s["n"],
         },
+        "robustness": robustness(_load(results, "robustness"), _load(results, "attack")),
         "export": None
         if not export
         else {

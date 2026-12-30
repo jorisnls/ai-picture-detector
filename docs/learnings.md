@@ -230,3 +230,21 @@ Plain-English explanations of each part, written so the owner can defend it in a
 - **Three verdicts.** The page says "AI-generated" only from 82 %, "Unclear" from 50 %, and "Leans real" below. A higher line
   means fewer real photos wrongly accused, but more fakes missed: it catches 57 % of the newest ones, and would catch 71 % at 50 %.
 - **So what.** Knowing *whether* an image is fake and showing *where* are separate skills. Improving one can hurt the other.
+
+## M7 — How easily does the detector break?
+- **What we did.** We took about 3,000 original images, damaged them the way the internet does, and checked the verdicts again.
+  Then we attacked our own detector on purpose.
+- **Everyday damage.** Screenshots don't matter. Compression does: after a simulated social-media upload the detector catches
+  46 % of GenImage's AI images instead of 86 %. On the newest generators it only drops from 57 % to 54 %, but it was weak there already.
+  Compression makes fakes look real, and hardly ever makes real photos look fake.
+- **Tiny pictures are the exception.** Shrink ordinary photos to a quarter of their width and 64 % get called AI-generated.
+  Most likely the app's enlarging of small pictures looks like the output of older generators, which made small images.
+- **What an attack is.** The model is a long calculation, so you can ask it: "which way should each pixel move to lower the score?"
+  Then you nudge every pixel a tiny bit that way. FGSM does it once, PGD does it in 20 small steps.
+- **Result.** Moving each pixel by 1 of 255 brightness levels, which nobody can see, flips practically every verdict, in both
+  directions. Random noise of the same size flips 9 % of fakes and almost no real photos, so it is the *direction* that does it.
+- **Hiding the model wouldn't save us.** An attack made on our older model still gets 68 % of fakes past the new one at that size.
+- **So what.** The detector is a helper for honest images, not a security tool. Someone who wants to fool it can. The usual
+  defence is to train on attacked images, which costs accuracy and never fully closes the hole. We measured and said so instead.
+- **A check that paid off.** The run first stopped itself because scores were up to 2 points off the old ones. Cause: the old run
+  rounded numbers more coarsely (half precision) on the GPU. We made the check stricter instead of raising its limit, and it passed.

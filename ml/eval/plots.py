@@ -248,9 +248,9 @@ def _panels(n: int, figsize):
 
 def _finish_panels(fig, axes, title, path, ncol):
     handles, names = axes[0].get_legend_handles_labels()
-    fig.suptitle(title, x=0.01, y=0.985, ha="left", color=INK, fontsize=11)
     rows = -(-len(names) // ncol)
     h = fig.get_figheight()
+    fig.text(0.01, 1 - 0.08 / h, title, ha="left", va="top", color=INK, fontsize=11)
     fig.legend(handles, names, frameon=False, fontsize=9, labelcolor=INK_2, loc="upper left",
                bbox_to_anchor=(0.005, 1 - 0.3 / h), ncol=ncol)  # fmt: skip
     fig.tight_layout(rect=(0, 0, 1, 1 - (0.35 + 0.22 * rows) / h))

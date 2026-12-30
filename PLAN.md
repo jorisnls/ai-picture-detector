@@ -47,8 +47,8 @@ Goal: a detector that is honest about what it can do — measured per generator,
 - [x] Export, browser parity, three verdicts, new page text, deploy (notebook `jorisnls/aipd-10-export-v2`) → fp32 ships (94 MB), identical to PyTorch on 7,000 test images; browser matches Python on 20 fixtures, 0 verdict flips
 
 ## M7 — Robustness & attacks (security part)
-- [ ] Accuracy vs. JPEG quality, resize, screenshot/re-encode
-- [ ] Adversarial evasion (FGSM/PGD) — how cheap is it to fool the detector?
+- [x] Accuracy vs. JPEG quality, resize, screenshot/re-encode → a simulated upload cuts fakes caught from 86 % to 46 % on GenImage and from 57 % to 54 % on 2025–26 generators; screenshots change nothing; real photos shrunk to a quarter are called AI 64 % of the time on GenImage (D38; `results/v2/robustness/`, notebook `jorisnls/aipd-11-robustness`)
+- [x] Adversarial evasion (FGSM/PGD) — how cheap is it to fool the detector? → very: moving each pixel by 1 of 255 levels gets 100 % of caught fakes past it and 99 % of real photos accused; random noise that size: 9 % and 0 %; confirmed in the browser app (D39)
 
 ## M8 — Polish
 - [ ] README: results charts, demo GIF, limitations

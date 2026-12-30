@@ -104,6 +104,10 @@ function renderLimits() {
     .map((r) => `<tr><td>${r.label}</td><td class=n>${pct(1 - r.real_recall)}</td></tr>`)
     .join("");
   const h = ev.heatmap;
+  const r = ev.robustness;
+  const saved = ([["GenImage, 2022–23", r.caught.genimage], ["OpenFake, 2025–26", r.caught.openfake]] as const)
+    .map(([name, c]) => `<tr><td>${name}</td><td class=n>${pct(c.untouched)}</td><td class=n>${pct(c.upload)}</td></tr>`)
+    .join("");
   const src = (k: string) => `<p class=source>${(ev.sources as Record<string, string>)[k] ?? ""}</p>`;
   $("limits-body").innerHTML = `
     <article class="limit">
@@ -125,6 +129,16 @@ function renderLimits() {
       <p>It learned "real" from ImageNet, web and stock photos. Photos from other collections get called AI-generated this often:</p>
       <table><thead><tr><th>Photo set</th><th class=n>Called AI-generated</th></tr></thead><tbody>${reals}</tbody></table>
       ${src("unseen")}
+    </article>
+    <article class="limit">
+      <h3>Under attack, and after re-saving</h3>
+      <p class="big">${pct(r.attack.fake_missed)} of caught fakes can slip through</p>
+      <p>Someone who has the model file, which is public, can take a 256 px picture and change each pixel by at most ${r.attack.eps} of 255 levels, too little to see. In our test that got ${pct(r.attack.fake_missed)} of the AI images it had caught past it, and got ${pct(r.attack.real_accused)} of the correctly judged real photos called AI-generated.</p>
+      ${src("attack")}
+      <p>Nobody has to attack it, though. A simulated social-media upload (at most 1080 px, JPEG 75) already hides some fakes:</p>
+      <table><thead><tr><th>AI images caught</th><th class=n>Original</th><th class=n>After upload</th></tr></thead><tbody>${saved}</tbody></table>
+      <p>Very small pictures are risky too: after shrinking them to a quarter of their width, it called ${pct(1 - r.tiny_real_recall)} of GenImage's real photos AI-generated.</p>
+      ${src("robustness")}
     </article>
     <article class="limit">
       <h3>Why there is no heatmap</h3>
